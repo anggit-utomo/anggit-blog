@@ -31,3 +31,9 @@ it('redirects unauthenticated visitors from the admin dashboard to sign in', fun
         ->get('/admin')
         ->assertRedirect('/admin/login');
 });
+
+it('protects the posts list from unauthenticated visitors', function (): void {
+    adminClient()
+        ->get('/admin/posts')
+        ->assertRedirect('/admin/login');
+});

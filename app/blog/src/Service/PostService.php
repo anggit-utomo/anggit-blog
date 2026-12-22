@@ -6,6 +6,7 @@ namespace App\Blog\Service;
 
 use App\Blog\Entity\Post;
 use App\Blog\Repository\PostRepository;
+use DateTimeImmutable;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\MarkdownConverter;
@@ -23,6 +24,8 @@ class PostService implements PostServiceInterface
         return $this->serializeList(
             $this->posts->query()
                 ->whereNotNull('published_at')
+                ->where('published_at', '<=', new DateTimeImmutable())
+                ->whereNull('deleted_at')
                 ->orderBy('published_at', SortDirection::Descending)
                 ->limit($limit)
                 ->getEntities(),
@@ -37,6 +40,8 @@ class PostService implements PostServiceInterface
         return $this->serializeList(
             $this->posts->query()
                 ->whereNotNull('published_at')
+                ->where('published_at', '<=', new DateTimeImmutable())
+                ->whereNull('deleted_at')
                 ->orderBy('published_at', SortDirection::Descending)
                 ->getEntities(),
         );
@@ -49,7 +54,12 @@ class PostService implements PostServiceInterface
     {
         $post = $this->posts->findOneBy(['slug' => $slug]);
 
-        if (!$post instanceof Post || $post->publishedAt === null) {
+        if (
+            !$post instanceof Post
+            || $post->publishedAt === null
+            || $post->publishedAt > new DateTimeImmutable()
+            || $post->deletedAt !== null
+        ) {
             return null;
         }
 
@@ -68,7 +78,12 @@ class PostService implements PostServiceInterface
         $items = [];
 
         foreach ($posts as $post) {
-            if ($post instanceof Post && $post->publishedAt !== null) {
+            if (
+                $post instanceof Post
+                && $post->publishedAt !== null
+                && $post->publishedAt <= new DateTimeImmutable()
+                && $post->deletedAt === null
+            ) {
                 $items[] = $this->serialize($post);
             }
         }

@@ -317,6 +317,7 @@ MD,
             $post->content = $data['content'];
             $post->readTimeMinutes = PostReadTimeEstimator::estimate($data['content']);
             $post->publishedAt = new DateTimeImmutable($data['publishedAt']);
+            $post->updatedAt = new DateTimeImmutable();
 
             $this->posts->save($post);
         }

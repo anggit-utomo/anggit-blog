@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\Controller;
 
+use App\Blog\Service\PostManagementService;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -18,6 +19,7 @@ final readonly class AdminController
     public function __construct(
         private Inertia $inertia,
         private AdminGuardResolver $adminGuard,
+        private PostManagementService $posts,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -73,9 +75,41 @@ final readonly class AdminController
     #[Middleware(AdminAuthMiddleware::class)]
     public function dashboard(Request $request): Response
     {
+        $posts = $this->posts->allPosts();
+        $publishedCount = count(array_filter(
+            $posts,
+            static fn (array $post): bool => $post['status'] === 'PUBLISHED',
+        ));
+        $categories = [];
+
+        foreach ($posts as $post) {
+            array_push($categories, ...$post['categories']);
+        }
+
         return $this->inertia->render($request, 'Admin/Dashboard', [
-            'stats' => null,
-            'recentPosts' => [],
+            'stats' => [
+                'total' => count($posts),
+                'published' => $publishedCount,
+                'drafts' => count(array_filter(
+                    $posts,
+                    static fn (array $post): bool => $post['status'] === 'DRAFT',
+                )),
+                'scheduled' => count(array_filter(
+                    $posts,
+                    static fn (array $post): bool => $post['status'] === 'SCHEDULED',
+                )),
+            ],
+            'categoriesCount' => count(array_unique($categories)),
+            'recentPosts' => array_slice($posts, 0, 5),
+        ]);
+    }
+
+    #[Get('/admin/posts', name: 'admin.posts.index')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function posts(Request $request): Response
+    {
+        return $this->inertia->render($request, 'Admin/Posts', [
+            'posts' => $this->posts->allPosts(),
         ]);
     }
 }

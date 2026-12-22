@@ -35,4 +35,10 @@ class Post extends Entity
 
     #[Column]
     public ?DateTimeImmutable $publishedAt = null;
+
+    #[Column]
+    public ?DateTimeImmutable $updatedAt = null;
+
+    #[Column]
+    public ?DateTimeImmutable $deletedAt = null;
 }
