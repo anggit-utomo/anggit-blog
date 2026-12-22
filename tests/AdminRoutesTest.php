@@ -37,3 +37,24 @@ it('protects the posts list from unauthenticated visitors', function (): void {
         ->get('/admin/posts')
         ->assertRedirect('/admin/login');
 });
+
+it('protects post creation and editing from unauthenticated visitors', function (): void {
+    adminClient()
+        ->get('/admin/posts/create')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->get('/admin/posts/1/edit')
+        ->assertRedirect('/admin/login');
+});
+
+it('protects post save actions from unauthenticated visitors', function (): void {
+    adminClient()
+        ->post('/admin/posts', [
+            'title' => 'Private post',
+            'slug' => 'private-post',
+            'content' => 'Draft content',
+            'status' => 'DRAFT',
+        ])
+        ->assertRedirect('/admin/login');
+});

@@ -1,7 +1,6 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { MarkerLink } from "@/components/blog/marker-link";
 import { SiteLayout } from "@/components/blog/site-layout";
 import { WavyRule } from "@/components/blog/wavy-rule";
+import { BackTextLink } from "@/components/navigation/back-text-link";
 
 export default function BlogShowPage({ post }) {
     return (
@@ -9,15 +8,7 @@ export default function BlogShowPage({ post }) {
             <article className="w-full border-b">
                 <div className="mx-4 max-w-5xl border-x bg-white px-4 py-10 md:mx-auto sm:px-6 md:py-16">
                     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                        <MarkerLink
-                            href="/blog"
-                            className="w-fit font-mono text-xs text-muted-foreground"
-                            icon={ArrowLeftIcon}
-                            iconClassName="transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1"
-                            iconPosition="start"
-                        >
-                            All articles
-                        </MarkerLink>
+                        <BackTextLink href="/blog">Back to All Articles</BackTextLink>
                         <header className="flex flex-col gap-4">
                             <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
                                 {post.publishedAt} <span aria-hidden="true">·</span> {post.category}

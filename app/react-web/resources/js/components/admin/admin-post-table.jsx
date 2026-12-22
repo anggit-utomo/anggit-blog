@@ -19,7 +19,8 @@ export function AdminPostTable({
             <Table>
                 <TableHeader className="bg-muted">
                     <TableRow>
-                        <TableHead className="font-mono text-[10px]">TITLE &amp; CATEGORIES</TableHead>
+                        <TableHead className="font-mono text-[10px]">TITLE &amp; SLUG</TableHead>
+                        <TableHead className="font-mono text-[10px]">CATEGORIES</TableHead>
                         <TableHead className="font-mono text-[10px]">STATE</TableHead>
                         <TableHead className="font-mono text-[10px]">UPDATED</TableHead>
                         <TableHead className="text-right font-mono text-[10px]">ACTION</TableHead>
@@ -31,15 +32,15 @@ export function AdminPostTable({
                             <TableCell className="min-w-64">
                                 <div className="flex flex-col gap-1">
                                     <span className="font-medium">{post.title}</span>
-                                    <span className="font-mono text-xs text-muted-foreground">
-                                        {(post.categories ?? []).join(" · ") || "Uncategorized"}
-                                    </span>
                                     {post.slug && (
                                         <span className="font-mono text-[10px] text-muted-foreground">
                                             /{post.slug}
                                         </span>
                                     )}
                                 </div>
+                            </TableCell>
+                            <TableCell className="min-w-32 font-mono text-xs text-muted-foreground">
+                                {(post.categories ?? []).join(" · ") || "Uncategorized"}
                             </TableCell>
                             <TableCell><AdminStatusLabel status={post.status} /></TableCell>
                             <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
@@ -56,7 +57,7 @@ export function AdminPostTable({
                         </TableRow>
                     )) : (
                         <TableRow>
-                            <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
+                            <TableCell colSpan={5} className="h-24 text-center text-sm text-muted-foreground">
                                 {emptyMessage}
                             </TableCell>
                         </TableRow>

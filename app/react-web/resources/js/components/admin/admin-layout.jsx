@@ -143,13 +143,13 @@ function AdminTopBar({ activeItem, breadcrumb }) {
 
 export function AdminLayout({ children, activeItem = "overview", breadcrumb = "Overview" }) {
     return (
-        <div className="admin-shell min-h-screen bg-background text-foreground lg:flex">
-            <aside className="hidden w-64 shrink-0 border-r lg:block">
+        <div className="admin-shell min-h-screen bg-background text-foreground lg:flex lg:h-screen lg:overflow-hidden">
+            <aside className="hidden w-64 shrink-0 border-r lg:sticky lg:top-0 lg:block lg:h-screen">
                 <AdminSidebar activeItem={activeItem} />
             </aside>
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:min-h-0">
                 <AdminTopBar activeItem={activeItem} breadcrumb={breadcrumb} />
-                <main className="flex-1">{children}</main>
+                <main className="flex-1 lg:min-h-0 lg:overflow-y-auto">{children}</main>
                 <footer className="flex flex-col justify-between gap-2 border-t bg-muted px-6 py-4 font-mono text-[10px] text-muted-foreground sm:flex-row lg:px-8">
                     <span>ANGGIT.UTOMO · APP/ADMIN</span>
                     <span>DOMAIN: APP/BLOG · REACT-WEB</span>

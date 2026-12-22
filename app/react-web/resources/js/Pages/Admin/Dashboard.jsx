@@ -1,6 +1,8 @@
 import { Head } from "@inertiajs/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { AdminActionLink } from "@/components/admin/admin-action-link";
 import { AdminPostTable } from "@/components/admin/admin-post-table";
+import { MarkerLink } from "@/components/blog/marker-link";
 import {
     AdminLayout,
     AdminMetric,
@@ -51,11 +53,14 @@ export default function Dashboard({
                         <AdminPanelHeader
                             title="Recently Updated Posts"
                             action={
-                                <AdminActionLink
+                                <MarkerLink
                                     href="/admin/posts"
+                                    icon={ArrowRightIcon}
+                                    iconClassName="transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1"
+                                    className="font-mono text-xs text-primary sm:text-sm"
                                 >
                                     All Posts
-                                </AdminActionLink>
+                                </MarkerLink>
                             }
                         />
                         <AdminPostTable

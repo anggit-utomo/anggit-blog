@@ -18,7 +18,7 @@ it('lists active drafts and published posts newest-updated first', function (): 
     $published->summary = 'A published note.';
     $published->readTimeMinutes = 1;
     $published->publishedAt = new DateTimeImmutable('2026-12-10');
-    $published->updatedAt = new DateTimeImmutable('2026-12-12 09:00');
+    $published->updatedAt = null;
 
     $draft = new Post();
     $draft->id = 2;
@@ -73,5 +73,6 @@ it('lists active drafts and published posts newest-updated first', function (): 
         ->and($result[1]['status'])->toBe('DRAFT')
         ->and($result[2]['title'])->toBe('Published note')
         ->and($result[2]['categories'])->toBe(['PHP'])
+        ->and($result[2]['updatedAt'])->toBe('2026-12-10 00:00')
         ->and($result[2]['status'])->toBe('PUBLISHED');
 });

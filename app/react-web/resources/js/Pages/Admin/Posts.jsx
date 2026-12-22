@@ -1,18 +1,17 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head } from "@inertiajs/react";
 import { useMemo, useState } from "react";
-import { Plus } from "@phosphor-icons/react";
 import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AdminPostTable } from "@/components/admin/admin-post-table";
+import { MarkerFilterGroup } from "@/components/blog/marker-filter-group";
 
 const filters = [
-    { id: "all", label: "All" },
-    { id: "published", label: "Published" },
-    { id: "draft", label: "Draft" },
-    { id: "scheduled", label: "Scheduled", disabled: true },
-    { id: "trash", label: "Trash", disabled: true },
+    { value: "published", label: "Published" },
+    { value: "draft", label: "Draft" },
+    { value: "scheduled", label: "Scheduled", disabled: true, badge: "SOON" },
+    { value: "trash", label: "Trash", disabled: true, badge: "SOON" },
 ];
 
 export default function Posts({ posts = [] }) {
@@ -47,33 +46,14 @@ export default function Posts({ posts = [] }) {
                 <AdminPageHeader
                     title="Posts & Trash"
                     description="Create, edit, and organize your blog posts."
-                    actions={
-                        <Button
-                            render={<Link href="/admin/posts/create" />}
-                            className="rounded-none font-mono text-xs"
-                        >
-                            <Plus data-icon="inline-start" aria-hidden="true" />
-                            Create Post
-                        </Button>
-                    }
                 />
                 <section className="flex flex-col gap-4 border-b p-4 sm:p-6">
-                    <nav aria-label="Post status filters" className="flex flex-wrap gap-2">
-                        {filters.map(({ id, label, disabled }) => (
-                            <Button
-                                key={id}
-                                type="button"
-                                variant={filter === id ? "default" : "outline"}
-                                className="rounded-none font-mono text-xs"
-                                disabled={disabled}
-                                aria-pressed={!disabled && filter === id}
-                                onClick={() => !disabled && setFilter(id)}
-                            >
-                                {label}
-                                {disabled && <span className="ml-1 text-[9px]">SOON</span>}
-                            </Button>
-                        ))}
-                    </nav>
+                    <MarkerFilterGroup
+                        ariaLabel="Filter posts by status"
+                        items={filters}
+                        selectedValues={filter === "all" ? [] : [filter]}
+                        onChange={(values) => setFilter(values.at(-1) ?? "all")}
+                    />
                     <div className="grid gap-3 sm:grid-cols-[minmax(16rem,1fr)_minmax(12rem,0.4fr)]">
                         <Input
                             type="search"
@@ -81,7 +61,7 @@ export default function Posts({ posts = [] }) {
                             placeholder="Search title or slug…"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            className="rounded-none"
+                            className="rounded-none border-input bg-background"
                         />
                         <NativeSelect
                             aria-label="Filter posts by category"
