@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Blog\Service;
+
+use App\Blog\Entity\Post;
+use App\Blog\Repository\PostRepository;
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\MarkdownConverter;
+use SortDirection;
+
+class PostService
+{
+    public function __construct(private readonly PostRepository $posts) {}
+
+    /**
+     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     */
+    public function latestPublished(int $limit = 5): array
+    {
+        return $this->serializeList(
+            $this->posts->query()
+                ->whereNotNull('published_at')
+                ->orderBy('published_at', SortDirection::Descending)
+                ->limit($limit)
+                ->getEntities(),
+        );
+    }
+
+    /**
+     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     */
+    public function allPublished(): array
+    {
+        return $this->serializeList(
+            $this->posts->query()
+                ->whereNotNull('published_at')
+                ->orderBy('published_at', SortDirection::Descending)
+                ->getEntities(),
+        );
+    }
+
+    /**
+     * @return array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string, contentHtml: string}|null
+     */
+    public function publishedBySlug(string $slug): ?array
+    {
+        $post = $this->posts->findOneBy(['slug' => $slug]);
+
+        if (!$post instanceof Post || $post->publishedAt === null) {
+            return null;
+        }
+
+        return [
+            ...$this->serialize($post),
+            'contentHtml' => $this->renderMarkdown($post->content),
+        ];
+    }
+
+    /**
+     * @param iterable<Post> $posts
+     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     */
+    private function serializeList(iterable $posts): array
+    {
+        $items = [];
+
+        foreach ($posts as $post) {
+            if ($post instanceof Post && $post->publishedAt !== null) {
+                $items[] = $this->serialize($post);
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}
+     */
+    private function serialize(Post $post): array
+    {
+        return [
+            'id' => $post->id,
+            'title' => $post->title,
+            'slug' => $post->slug,
+            'category' => $post->category,
+            'summary' => $post->summary,
+            'readTimeMinutes' => $post->readTimeMinutes,
+            'publishedAt' => $post->publishedAt?->format('Y-m-d') ?? '',
+        ];
+    }
+
+    private function renderMarkdown(string $markdown): string
+    {
+        $environment = new Environment([
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        return (string) (new MarkdownConverter($environment))->convert($markdown);
+    }
+}

@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Anggit Ari Utomo — Software Engineer &amp; Blog</title>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            /** @type {import('tailwindcss').Config} */
+            globalThis.tailwind = globalThis.tailwind || {};
+            globalThis.tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "light-primary": "#000000",
+                            "light-on-primary": "#FFFFFF",
+                            "light-primary-container": "#1C1B1B",
+                            "light-on-primary-container": "#858383",
+                            "light-secondary": "#5F5E5E",
+                            "light-on-secondary": "#FFFFFF",
+                            "light-secondary-container": "#E5E2E1",
+                            "light-on-secondary-container": "#656464",
+                            "light-tertiary": "#000000",
+                            "light-on-tertiary": "#FFFFFF",
+                            "light-tertiary-container": "#1D1B1A",
+                            "light-on-tertiary-container": "#868381",
+                            "light-error": "#BA1A1A",
+                            "light-on-error": "#FFFFFF",
+                            "light-error-container": "#FFDAD6",
+                            "light-on-error-container": "#93000A",
+                            "light-background": "#FDF8F8",
+                            "light-on-background": "#1C1B1B",
+                            "light-surface": "#FDF8F8",
+                            "light-surface-dim": "#DDD9D8",
+                            "light-surface-bright": "#FDF8F8",
+                            "light-surface-container-lowest": "#FFFFFF",
+                            "light-surface-container-low": "#F7F3F2",
+                            "light-surface-container": "#F1EDEC",
+                            "light-surface-container-high": "#EBE7E6",
+                            "light-surface-container-highest": "#E5E2E1",
+                            "light-on-surface": "#1C1B1B",
+                            "light-surface-variant": "#E0E3E3",
+                            "light-on-surface-variant": "#444748",
+                            "light-outline": "#747878",
+                            "light-outline-variant": "#C4C7C7",
+                            "light-inverse-surface": "#313030",
+                            "light-inverse-on-surface": "#F4F0EF",
+                            "light-inverse-primary": "#C8C6C5",
+                            "light-shadow": "#000000",
+                            "light-scrim": "#000000",
+                            "dark-primary": "#C8C6C5",
+                            "dark-on-primary": "#313030",
+                            "dark-primary-container": "#111111",
+                            "dark-on-primary-container": "#7E7C7C",
+                            "dark-secondary": "#C9C6C5",
+                            "dark-on-secondary": "#313030",
+                            "dark-secondary-container": "#484646",
+                            "dark-on-secondary-container": "#B7B4B4",
+                            "dark-tertiary": "#CAC6C3",
+                            "dark-on-tertiary": "#32302F",
+                            "dark-tertiary-container": "#121110",
+                            "dark-on-tertiary-container": "#7F7C7A",
+                            "dark-error": "#FFB4AB",
+                            "dark-on-error": "#690005",
+                            "dark-error-container": "#93000A",
+                            "dark-on-error-container": "#FFDAD6",
+                            "dark-background": "#141313",
+                            "dark-on-background": "#E5E2E1",
+                            "dark-surface": "#141313",
+                            "dark-surface-dim": "#141313",
+                            "dark-surface-bright": "#3A3939",
+                            "dark-surface-container-lowest": "#0E0E0E",
+                            "dark-surface-container-low": "#1C1B1B",
+                            "dark-surface-container": "#201F1F",
+                            "dark-surface-container-high": "#2B2A2A",
+                            "dark-surface-container-highest": "#353434",
+                            "dark-on-surface": "#E5E2E1",
+                            "dark-surface-variant": "#444748",
+                            "dark-on-surface-variant": "#C4C7C7",
+                            "dark-outline": "#8E9192",
+                            "dark-outline-variant": "#444748",
+                            "dark-inverse-surface": "#E5E2E1",
+                            "dark-inverse-on-surface": "#313030",
+                            "dark-inverse-primary": "#5F5E5E",
+                            "dark-shadow": "#000000",
+                            "dark-scrim": "#000000",
+                        },
+                        borderRadius: {
+                            none: "0px",
+                            sm: "0px",
+                            DEFAULT: "0px",
+                            md: "0px",
+                            lg: "0px",
+                            xl: "0px",
+                            full: "0px",
+                        },
+                        spacing: {
+                            "gutter-xs": "4px",
+                            "gutter-sm": "8px",
+                            "gutter-md": "16px",
+                            "gutter-lg": "24px",
+                            "gutter-xl": "32px",
+                            "section-sm": "40px",
+                            "section-md": "64px",
+                            "section-lg": "88px",
+                            "page-margin": "24px",
+                        },
+                        fontFamily: {
+                            display: ['"Mona Sans"', "sans-serif"],
+                            headline: ['"Mona Sans"', "sans-serif"],
+                            title: ['"Mona Sans"', "sans-serif"],
+                            body: ['"Commissioner"', "sans-serif"],
+                            label: ['"Reddit Mono"', "sans-serif"],
+                            mono: ['"Reddit Mono"', "monospace"],
+                        },
+                        fontSize: {
+                            "display-lg": [
+                                "56px",
+                                {
+                                    lineHeight: "62px",
+                                    letterSpacing: "-1.5px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "display-lg-mobile": [
+                                "32px",
+                                {
+                                    lineHeight: "38px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-lg": [
+                                "36px",
+                                {
+                                    lineHeight: "44px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-lg-mobile": [
+                                "28px",
+                                {
+                                    lineHeight: "34px",
+                                    letterSpacing: "-0.5px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-md": [
+                                "24px",
+                                {
+                                    lineHeight: "32px",
+                                    letterSpacing: "-0.35px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-lg": [
+                                "20px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "-0.2px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-md": [
+                                "16px",
+                                {
+                                    lineHeight: "24px",
+                                    letterSpacing: "-0.1px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-lg": [
+                                "18px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-md": [
+                                "16px",
+                                {
+                                    lineHeight: "26px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-sm": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "label-lg": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.2px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-md": [
+                                "13px",
+                                {
+                                    lineHeight: "18px",
+                                    letterSpacing: "0.25px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-sm": [
+                                "12px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.4px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "mono-md": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                        },
+                        transitionDuration: {
+                            "state-change": "120ms",
+                            "surface-enter": "180ms",
+                            "surface-exit": "120ms",
+                        },
+                        transitionDelay: {
+                            "state-change": "0ms",
+                            "surface-enter": "0ms",
+                            "surface-exit": "0ms",
+                        },
+                        transitionTimingFunction: {
+                            "state-change": "ease-out",
+                            "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+                            "surface-exit": "cubic-bezier(0.3, 0, 1, 1)",
+                        },
+                    },
+                },
+            };
+            if (typeof module !== "undefined")
+                module.exports = globalThis.tailwind.config;
+        </script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+            rel="stylesheet"
+        />
+        <style>
+            .material-symbols-outlined,
+            .material-symbols-rounded,
+            .material-symbols-sharp,
+            .material-icons {
+                display: inline-block;
+                width: 1em;
+                height: 1em;
+                line-height: 1 !important;
+                box-sizing: content-box;
+                overflow: hidden;
+                white-space: nowrap;
+                direction: ltr;
+                vertical-align: middle;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body
+        class="min-h-[1024px] bg-light-surface-container-lowest text-light-on-surface antialiased selection:bg-light-primary selection:text-light-on-primary"
+        data-stitch-vh="min-h-[1024px]===min-h-screen"
+    >
+        <!-- Sticky Navbar: full-width bottom border + aligned inner vertical borders -->
+        <header
+            class="sticky top-0 z-50 w-full bg-light-surface-container-lowest border-b border-light-outline-variant"
+        >
+            <div
+                class="max-w-5xl mx-auto border-x border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
+            >
+                <a
+                    href="../index/Home.html"
+                    class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-light-primary hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                >
+                    <span
+                        class="inline-block w-3 h-3 bg-light-primary"
+                        aria-hidden="true"
+                    ></span>
+                    <span data-design-text-token="label-lg">ANGGIT.UTOMO</span>
+                </a>
+                <nav
+                    aria-label="Primary"
+                    class="flex items-center gap-gutter-lg"
+                >
+                    <a
+                        href="../index/Home.html"
+                        aria-current="page"
+                        class="font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs"
+                    >
+                        <span data-design-text-token="label-md">Home</span>
+                    </a>
+                    <a
+                        href="../blog/BlogList.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change pb-gutter-xs"
+                    >
+                        <span data-design-text-token="label-md">Blog</span>
+                    </a>
+                    <a
+                        href="#contact"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change pb-gutter-xs"
+                    >
+                        <span data-design-text-token="label-md">Contact</span>
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <!-- Hero Section: full-width bottom border + aligned inner vertical borders -->
+            <section class="w-full border-b border-light-outline-variant">
+                <div
+                    class="max-w-5xl mx-auto border-x border-light-outline-variant px-gutter-lg py-section-md md:py-section-lg"
+                >
+                    <div class="flex flex-col gap-gutter-lg max-w-3xl">
+                        <h1
+                            data-component-id="typography-display"
+                            data-component-type="typography"
+                            data-component-variant="display"
+                            data-design-text-token="display-lg"
+                            class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance"
+                        >
+                            Anggit Ari Utomo
+                        </h1>
+                        <p
+                            data-component-id="typography-body"
+                            data-component-type="typography"
+                            data-component-variant="body"
+                            data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty"
+                        >
+                            Software engineer with 7 years of experience in
+                            JavaScript and PHP. I self-host my own stack with
+                            Docker and I&#39;m currently learning Kubernetes.
+                        </p>
+                        <div
+                            class="grid grid-cols-2 sm:grid-cols-4 border border-light-outline-variant divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant max-w-2xl"
+                        >
+                            <div
+                                class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >EXPERIENCE</span
+                                >
+                                <span
+                                    class="font-label text-label-md text-light-on-surface tabular-nums"
+                                    data-design-text-token="label-md"
+                                    >7 Years</span
+                                >
+                            </div>
+                            <div
+                                class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >STACK</span
+                                >
+                                <span
+                                    class="font-label text-label-md text-light-on-surface"
+                                    data-design-text-token="label-md"
+                                    >JS &amp; PHP</span
+                                >
+                            </div>
+                            <div
+                                class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >INFRA</span
+                                >
+                                <span
+                                    class="font-label text-label-md text-light-on-surface"
+                                    data-design-text-token="label-md"
+                                    >Docker</span
+                                >
+                            </div>
+                            <div
+                                class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >LEARNING</span
+                                >
+                                <span
+                                    class="font-label text-label-md text-light-on-surface"
+                                    data-design-text-token="label-md"
+                                    >Kubernetes</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Top 5 Articles Section: full-width bottom border + aligned inner vertical borders -->
+            <section class="w-full border-b border-light-outline-variant">
+                <div
+                    class="max-w-5xl mx-auto border-x border-light-outline-variant"
+                >
+                    <!-- Section Header Bar -->
+                    <div
+                        class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md bg-light-surface-container-low"
+                    >
+                        <h2
+                            class="font-headline text-headline-md text-light-on-surface"
+                            data-design-text-token="headline-md"
+                        >
+                            Latest Articles
+                        </h2>
+                        <a
+                            href="../blog/BlogList.html"
+                            class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                        >
+                            <span data-design-text-token="label-md"
+                                >All articles</span
+                            >
+                            <span
+                                class="material-symbols-outlined text-label-md"
+                                aria-hidden="true"
+                                >arrow_forward</span
+                            >
+                        </a>
+                    </div>
+
+                    <!-- 5 Article Rows -->
+                    <div class="divide-y divide-light-outline-variant">
+                        <!-- Article 1 -->
+                        <article
+                            data-component-id="card-action"
+                            data-component-type="card"
+                            data-component-variant="action"
+                            class="p-gutter-lg bg-light-surface-container-lowest flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                        >
+                            <header
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                    data-design-text-token="label-sm"
+                                    >2026-12-14 · KUBERNETES</span
+                                >
+                                <h3
+                                    class="font-title text-title-lg text-light-on-surface text-balance"
+                                    data-design-text-token="title-lg"
+                                >
+                                    Moving Twelve Self-Hosted Services from
+                                    Docker Compose to k3s
+                                </h3>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    What broke, what got simpler, and how I
+                                    structured persistent volumes on a single
+                                    bare-metal node.
+                                </p>
+                            </header>
+                            <footer class="shrink-0">
+                                <a
+                                    href="../blog-detail/BlogDetail.html"
+                                    class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                                >
+                                    <span data-design-text-token="label-md"
+                                        >Read more</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-label-md"
+                                        aria-hidden="true"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </footer>
+                        </article>
+
+                        <!-- Article 2 -->
+                        <article
+                            data-component-id="card-action"
+                            data-component-type="card"
+                            data-component-variant="action"
+                            class="p-gutter-lg bg-light-surface-container-lowest flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                        >
+                            <header
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                    data-design-text-token="label-sm"
+                                    >2026-11-29 · PHP</span
+                                >
+                                <h3
+                                    class="font-title text-title-lg text-light-on-surface"
+                                    data-design-text-token="title-lg"
+                                >
+                                    Why I Still Reach for PHP 8.4 for Solo
+                                    Backend Projects
+                                </h3>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    Typed properties, boring deployments, and
+                                    predictable memory usage without a sprawling
+                                    build pipeline.
+                                </p>
+                            </header>
+                            <footer class="shrink-0">
+                                <a
+                                    href="../blog-detail/BlogDetail.html"
+                                    class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                                >
+                                    <span data-design-text-token="label-md"
+                                        >Read more</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-label-md"
+                                        aria-hidden="true"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </footer>
+                        </article>
+
+                        <!-- Article 3 -->
+                        <article
+                            data-component-id="card-action"
+                            data-component-type="card"
+                            data-component-variant="action"
+                            class="p-gutter-lg bg-light-surface-container-lowest flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                        >
+                            <header
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                    data-design-text-token="label-sm"
+                                    >2026-11-11 · JAVASCRIPT</span
+                                >
+                                <h3
+                                    class="font-title text-title-lg text-light-on-surface"
+                                    data-design-text-token="title-lg"
+                                >
+                                    Zero-Dependency HTTP Routers in Modern
+                                    Node.js
+                                </h3>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    Writing a clean, testable request pipeline
+                                    with native URLPattern and Web Streams.
+                                </p>
+                            </header>
+                            <footer class="shrink-0">
+                                <a
+                                    href="../blog-detail/BlogDetail.html"
+                                    class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                                >
+                                    <span data-design-text-token="label-md"
+                                        >Read more</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-label-md"
+                                        aria-hidden="true"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </footer>
+                        </article>
+
+                        <!-- Article 4 -->
+                        <article
+                            data-component-id="card-action"
+                            data-component-type="card"
+                            data-component-variant="action"
+                            class="p-gutter-lg bg-light-surface-container-lowest flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                        >
+                            <header
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                    data-design-text-token="label-sm"
+                                    >2026-10-24 · DOCKER</span
+                                >
+                                <h3
+                                    class="font-title text-title-lg text-light-on-surface"
+                                    data-design-text-token="title-lg"
+                                >
+                                    Hardening a Single-Node VPS for Rootless
+                                    Docker Containers
+                                </h3>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    A practical checklist covering UFW rules,
+                                    WireGuard admin access, and automated
+                                    off-site backups.
+                                </p>
+                            </header>
+                            <footer class="shrink-0">
+                                <a
+                                    href="../blog-detail/BlogDetail.html"
+                                    class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                                >
+                                    <span data-design-text-token="label-md"
+                                        >Read more</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-label-md"
+                                        aria-hidden="true"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </footer>
+                        </article>
+
+                        <!-- Article 5 -->
+                        <article
+                            data-component-id="card-action"
+                            data-component-type="card"
+                            data-component-variant="action"
+                            class="p-gutter-lg bg-light-surface-container-lowest flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+                        >
+                            <header
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                    data-design-text-token="label-sm"
+                                    >2026-10-03 · KUBERNETES</span
+                                >
+                                <h3
+                                    class="font-title text-title-lg text-light-on-surface"
+                                    data-design-text-token="title-lg"
+                                >
+                                    Notes on Learning Kubernetes Networking
+                                    Without Managed Cloud
+                                </h3>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    Demystifying ClusterIP, Ingress controllers,
+                                    and CoreDNS on homelab hardware.
+                                </p>
+                            </header>
+                            <footer class="shrink-0">
+                                <a
+                                    href="../blog-detail/BlogDetail.html"
+                                    class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary border-b border-light-primary pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                                >
+                                    <span data-design-text-token="label-md"
+                                        >Read more</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-label-md"
+                                        aria-hidden="true"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </footer>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer: Contact & Social Media -->
+        <footer
+            id="contact"
+            class="w-full border-b border-light-outline-variant"
+        >
+            <div
+                class="max-w-5xl mx-auto border-x border-light-outline-variant"
+            >
+                <div
+                    class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant"
+                >
+                    <div
+                        class="md:col-span-5 p-gutter-lg flex flex-col justify-between gap-gutter-md"
+                    >
+                        <div class="flex flex-col gap-gutter-xs">
+                            <span
+                                class="font-label text-label-sm text-light-on-surface-variant"
+                                data-design-text-token="label-sm"
+                                >CONTACT</span
+                            >
+                            <h2
+                                class="font-headline text-headline-md text-light-on-surface"
+                                data-design-text-token="headline-md"
+                            >
+                                Get in touch
+                            </h2>
+                            <p
+                                class="font-body text-body-md text-light-on-surface-variant text-pretty"
+                                data-design-text-token="body-md"
+                            >
+                                Open to engineering conversations, self-hosting
+                                notes, and backend architecture work.
+                            </p>
+                        </div>
+                        <a
+                            href="mailto:anggit@utomo.dev"
+                            class="inline-flex items-center gap-gutter-sm font-mono text-mono-md text-light-primary border-b border-light-primary w-fit pb-gutter-xs hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="material-symbols-outlined text-title-md"
+                                aria-hidden="true"
+                                >mail</span
+                            >
+                            <span data-design-text-token="mono-md"
+                                >anggit@utomo.dev</span
+                            >
+                        </a>
+                    </div>
+
+                    <div
+                        class="md:col-span-7 grid grid-cols-2 divide-x divide-y divide-light-outline-variant"
+                    >
+                        <a
+                            href="https://instagram.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-gutter-lg flex items-center justify-between bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="font-label text-label-lg text-light-on-surface"
+                                data-design-text-token="label-lg"
+                                >Instagram</span
+                            >
+                            <span
+                                class="material-symbols-outlined text-title-md text-light-on-surface-variant"
+                                aria-hidden="true"
+                                >north_east</span
+                            >
+                        </a>
+                        <a
+                            href="https://twitter.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-gutter-lg flex items-center justify-between bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="font-label text-label-lg text-light-on-surface"
+                                data-design-text-token="label-lg"
+                                >Twitter</span
+                            >
+                            <span
+                                class="material-symbols-outlined text-title-md text-light-on-surface-variant"
+                                aria-hidden="true"
+                                >north_east</span
+                            >
+                        </a>
+                        <a
+                            href="https://threads.net"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-gutter-lg flex items-center justify-between bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="font-label text-label-lg text-light-on-surface"
+                                data-design-text-token="label-lg"
+                                >Threads</span
+                            >
+                            <span
+                                class="material-symbols-outlined text-title-md text-light-on-surface-variant"
+                                aria-hidden="true"
+                                >north_east</span
+                            >
+                        </a>
+                        <a
+                            href="https://github.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="p-gutter-lg flex items-center justify-between bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="font-label text-label-lg text-light-on-surface"
+                                data-design-text-token="label-lg"
+                                >GitHub</span
+                            >
+                            <span
+                                class="material-symbols-outlined text-title-md text-light-on-surface-variant"
+                                aria-hidden="true"
+                                >north_east</span
+                            >
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Newsletter Subscription Section -->
+        <section
+            class="w-full border-b border-light-outline-variant bg-light-surface-container-low"
+        >
+            <div
+                class="max-w-5xl mx-auto border-x border-light-outline-variant px-gutter-lg py-section-sm"
+            >
+                <div
+                    class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg"
+                >
+                    <div class="flex flex-col gap-gutter-xs max-w-md">
+                        <span
+                            class="font-label text-label-sm text-light-on-surface-variant"
+                            data-design-text-token="label-sm"
+                            >NEWSLETTER</span
+                        >
+                        <h2
+                            class="font-headline text-headline-md text-light-on-surface"
+                            data-design-text-token="headline-md"
+                        >
+                            Subscribe to new posts
+                        </h2>
+                        <p
+                            class="font-body text-body-sm text-light-on-surface-variant text-pretty"
+                            data-design-text-token="body-sm"
+                        >
+                            One engineering note per month on JavaScript, PHP,
+                            Docker, and Kubernetes. No spam.
+                        </p>
+                    </div>
+
+                    <form
+                        id="newsletter-form"
+                        class="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-sm w-full md:max-w-md"
+                    >
+                        <label
+                            data-component-id="input-field-text"
+                            data-component-type="input-field"
+                            data-component-variant="text"
+                            class="flex flex-col gap-gutter-xs flex-1"
+                        >
+                            <span
+                                data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-light-on-surface"
+                                >Email address</span
+                            >
+                            <input
+                                id="newsletter-email"
+                                type="email"
+                                required
+                                placeholder="you@domain.com"
+                                class="w-full px-gutter-md py-gutter-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-mono text-mono-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-0 focus:outline-none"
+                            />
+                        </label>
+                        <button
+                            data-component-id="button-primary"
+                            data-component-type="button"
+                            data-component-variant="primary"
+                            type="submit"
+                            class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-light-primary text-light-on-primary border border-light-primary rounded-none font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary shrink-0"
+                        >
+                            <span data-design-text-token="label-lg"
+                                >Subscribe</span
+                            >
+                        </button>
+                    </form>
+                </div>
+                <p
+                    id="newsletter-status"
+                    class="font-label text-label-sm text-light-primary mt-gutter-sm"
+                    hidden
+                ></p>
+            </div>
+        </section>
+
+        <script>
+            (function () {
+                var form = document.getElementById("newsletter-form");
+                var emailInput = document.getElementById("newsletter-email");
+                var status = document.getElementById("newsletter-status");
+                if (form && emailInput && status) {
+                    form.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        var email = emailInput.value.trim();
+                        if (!email) return;
+                        status.textContent =
+                            "Subscribed " +
+                            email +
+                            " to monthly engineering notes.";
+                        status.hidden = false;
+                        emailInput.value = "";
+                    });
+                }
+            })();
+        </script>
+    </body>
+</html>
