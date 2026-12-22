@@ -28,8 +28,9 @@ export function ArticleRow({ post, compact = false }) {
             <footer className="shrink-0">
                 <MarkerLink
                     href={`/blog/${encodeURIComponent(post.slug)}`}
-                    className="border-b border-primary pb-1 font-mono text-xs text-primary sm:text-sm"
+                    className="font-mono text-xs text-primary sm:text-sm"
                     icon={ArrowRightIcon}
+                    iconClassName="transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1"
                 >
                     Read more
                 </MarkerLink>

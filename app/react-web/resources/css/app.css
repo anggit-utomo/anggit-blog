@@ -129,6 +129,20 @@
     background-size: 100% 100%;
 }
 
+@keyframes marker-wave-pulse {
+    0%,
+    100% {
+        text-decoration-color: color-mix(in srgb, var(--marker-color) 100%, transparent);
+    }
+    50% {
+        text-decoration-color: color-mix(in srgb, var(--marker-color) 38%, transparent);
+    }
+}
+
+.marker-wave-pulse {
+    animation: marker-wave-pulse 1.8s ease-in-out infinite;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

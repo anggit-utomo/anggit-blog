@@ -13,6 +13,7 @@ export default function BlogShowPage({ post }) {
                             href="/blog"
                             className="w-fit font-mono text-xs text-muted-foreground"
                             icon={ArrowLeftIcon}
+                            iconClassName="transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1"
                             iconPosition="start"
                         >
                             All articles
