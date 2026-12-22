@@ -11,7 +11,7 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\MarkdownConverter;
 use SortDirection;
 
-class PostService
+class PostService implements PostServiceInterface
 {
     public function __construct(private readonly PostRepository $posts) {}
 
