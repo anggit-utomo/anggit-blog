@@ -1,0 +1,68 @@
+import { AdminActionLink } from "@/components/admin/admin-action-link";
+import { AdminStatusLabel } from "@/components/admin/admin-status-label";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+
+export function AdminPostTable({
+    posts,
+    emptyMessage = "No posts yet.",
+    className = "",
+}) {
+    return (
+        <div className={`overflow-x-auto border ${className}`}>
+            <Table>
+                <TableHeader className="bg-muted">
+                    <TableRow>
+                        <TableHead className="font-mono text-[10px]">TITLE &amp; CATEGORIES</TableHead>
+                        <TableHead className="font-mono text-[10px]">STATE</TableHead>
+                        <TableHead className="font-mono text-[10px]">UPDATED</TableHead>
+                        <TableHead className="text-right font-mono text-[10px]">ACTION</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {posts.length ? posts.map((post) => (
+                        <TableRow key={post.id}>
+                            <TableCell className="min-w-64">
+                                <div className="flex flex-col gap-1">
+                                    <span className="font-medium">{post.title}</span>
+                                    <span className="font-mono text-xs text-muted-foreground">
+                                        {(post.categories ?? []).join(" · ") || "Uncategorized"}
+                                    </span>
+                                    {post.slug && (
+                                        <span className="font-mono text-[10px] text-muted-foreground">
+                                            /{post.slug}
+                                        </span>
+                                    )}
+                                </div>
+                            </TableCell>
+                            <TableCell><AdminStatusLabel status={post.status} /></TableCell>
+                            <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+                                {post.updatedAt ?? ""}
+                            </TableCell>
+                            <TableCell className="text-right">
+                                <AdminActionLink
+                                    href={`/admin/posts/${post.id}/edit`}
+                                    className="ml-auto"
+                                >
+                                    Edit
+                                </AdminActionLink>
+                            </TableCell>
+                        </TableRow>
+                    )) : (
+                        <TableRow>
+                            <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
+                                {emptyMessage}
+                            </TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+        </div>
+    );
+}

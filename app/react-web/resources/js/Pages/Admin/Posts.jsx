@@ -2,11 +2,10 @@ import { Head, Link } from "@inertiajs/react";
 import { useMemo, useState } from "react";
 import { Plus } from "@phosphor-icons/react";
 import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { AdminPostTable } from "@/components/admin/admin-post-table";
 
 const filters = [
     { id: "all", label: "All" },
@@ -15,21 +14,6 @@ const filters = [
     { id: "scheduled", label: "Scheduled", disabled: true },
     { id: "trash", label: "Trash", disabled: true },
 ];
-
-function PostStatus({ status }) {
-    const published = status === "PUBLISHED";
-
-    return (
-        <Badge
-            variant="outline"
-            className={`rounded-none font-mono text-[10px] ${
-                published ? "border-primary bg-background text-foreground" : "border-border bg-muted text-foreground"
-            }`}
-        >
-            {status}
-        </Badge>
-    );
-}
 
 export default function Posts({ posts = [] }) {
     const [filter, setFilter] = useState("all");
@@ -113,52 +97,12 @@ export default function Posts({ posts = [] }) {
                     </div>
                 </section>
                 <section className="p-4 sm:p-6">
-                    <div className="overflow-x-auto border">
-                        <Table>
-                            <TableHeader className="bg-muted">
-                                <TableRow>
-                                    <TableHead className="font-mono text-[10px]">TITLE &amp; SLUG</TableHead>
-                                    <TableHead className="font-mono text-[10px]">CATEGORIES</TableHead>
-                                    <TableHead className="font-mono text-[10px]">STATE</TableHead>
-                                    <TableHead className="font-mono text-[10px]">UPDATED</TableHead>
-                                    <TableHead className="text-right font-mono text-[10px]">ACTION</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {visiblePosts.length ? visiblePosts.map((post) => (
-                                    <TableRow key={post.id}>
-                                        <TableCell className="min-w-64">
-                                            <div className="flex flex-col gap-1">
-                                                <span className="font-medium">{post.title}</span>
-                                                <span className="font-mono text-xs text-muted-foreground">{post.slug}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="font-mono text-xs">
-                                            {(post.categories ?? []).join(" · ") || "Uncategorized"}
-                                        </TableCell>
-                                        <TableCell><PostStatus status={post.status} /></TableCell>
-                                        <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums">{post.updatedAt}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Button
-                                                render={<Link href={`/admin/posts/${post.id}/edit`} />}
-                                                variant="link"
-                                                size="sm"
-                                                className="rounded-none font-mono text-xs"
-                                            >
-                                                Edit
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                )) : (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center text-sm text-muted-foreground">
-                                            {posts.length ? "No posts match these filters." : "No posts yet. Create your first post to get started."}
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
+                    <AdminPostTable
+                        posts={visiblePosts}
+                        emptyMessage={posts.length
+                            ? "No posts match these filters."
+                            : "No posts yet. Create your first post to get started."}
+                    />
                 </section>
             </AdminLayout>
         </>

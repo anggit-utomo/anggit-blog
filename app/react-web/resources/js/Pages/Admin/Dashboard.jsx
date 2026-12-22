@@ -1,30 +1,12 @@
-import { Head, Link } from "@inertiajs/react";
-import { ArrowRight } from "@phosphor-icons/react";
-import { MarkerLink } from "@/components/blog/marker-link";
-import { Badge } from "@/components/ui/badge";
+import { Head } from "@inertiajs/react";
+import { AdminActionLink } from "@/components/admin/admin-action-link";
+import { AdminPostTable } from "@/components/admin/admin-post-table";
 import {
     AdminLayout,
     AdminMetric,
     AdminPageHeader,
     AdminPanelHeader,
 } from "@/components/admin/admin-layout";
-
-function PostStatusBadge({ status }) {
-    const isPublished = status?.toLowerCase() === "published";
-
-    return (
-        <Badge
-            variant="outline"
-            className={`rounded-none border font-mono text-[10px] ${
-                isPublished
-                    ? "border-primary bg-background text-foreground"
-                    : "border-border bg-muted text-foreground"
-            }`}
-        >
-            {status || "DRAFT"}
-        </Badge>
-    );
-}
 
 export default function Dashboard({
     stats = null,
@@ -50,12 +32,11 @@ export default function Dashboard({
                     title="Dashboard Overview"
                     description="Private management surface for blog posts, categories, scheduled publishing, comments, subscribers, and aggregate views."
                     actions={
-                        <MarkerLink
+                        <AdminActionLink
                             href="/admin/posts?view=trash"
-                            className="w-fit font-mono text-[11px] text-primary"
                         >
                             Open Trash ({formatCount(trashCount)})
-                        </MarkerLink>
+                        </AdminActionLink>
                     }
                 />
                 <section aria-label="Dashboard metrics" className="border-b p-4 sm:p-6">
@@ -70,48 +51,18 @@ export default function Dashboard({
                         <AdminPanelHeader
                             title="Recently Updated Posts"
                             action={
-                                <MarkerLink
+                                <AdminActionLink
                                     href="/admin/posts"
-                                    icon={ArrowRight}
-                                    className="font-mono text-[11px] text-primary"
                                 >
                                     All Posts
-                                </MarkerLink>
+                                </AdminActionLink>
                             }
                         />
-                        <div className="hidden grid-cols-12 border-b px-6 py-3 font-mono text-[10px] tracking-wide text-muted-foreground sm:grid lg:px-8">
-                            <span className="col-span-6">TITLE &amp; CATEGORIES</span>
-                            <span className="col-span-2">STATE</span>
-                            <span className="col-span-2 text-right">UPDATED</span>
-                            <span className="col-span-2 text-right">ACTION</span>
-                        </div>
-                        {recentPosts.length ? recentPosts.map((post) => (
-                            <div
-                                key={post.id}
-                                className="grid grid-cols-1 items-center gap-2 border-b px-6 py-4 hover:bg-muted/30 sm:grid-cols-12 lg:px-8"
-                            >
-                                <div className="flex flex-col gap-1 sm:col-span-6">
-                                    <span className="text-sm font-medium">{post.title}</span>
-                                    <span className="font-mono text-[10px] text-muted-foreground">
-                                        {(post.categories ?? []).join(" · ")}
-                                    </span>
-                                </div>
-                                <div className="sm:col-span-2"><PostStatusBadge status={post.status} /></div>
-                                <span className="font-mono text-[11px] text-muted-foreground sm:col-span-2 sm:text-right">
-                                    {post.updatedAt ?? ""}
-                                </span>
-                                <Link
-                                    href={`/admin/posts/${post.id}/edit`}
-                                    className="inline-flex items-center gap-1 font-mono text-[11px] text-primary sm:col-span-2 sm:justify-end"
-                                >
-                                    Edit <ArrowRight aria-hidden="true" />
-                                </Link>
-                            </div>
-                        )) : (
-                            <div className="px-6 py-8 text-sm text-muted-foreground lg:px-8">
-                                No posts yet. Create your first post to get started.
-                            </div>
-                        )}
+                        <AdminPostTable
+                            posts={recentPosts}
+                            emptyMessage="No posts yet. Create your first post to get started."
+                            className="border-x-0 border-b-0"
+                        />
                     </section>
                     <aside className="flex flex-col gap-4 lg:col-span-4">
                         <section id="pending-comments" className="border">
