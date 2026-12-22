@@ -32,7 +32,7 @@ export default function BlogIndexPage({ posts = [] }) {
     return (
         <SiteLayout active="Blog">
             <section className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x px-4 py-10 md:mx-auto sm:px-6 md:py-14">
+                <div className="mx-4 max-w-5xl border-x bg-white px-4 py-10 md:mx-auto sm:px-6 md:py-14">
                     <div className="flex flex-col gap-6">
                         <div className="flex max-w-3xl flex-col gap-3">
                             <p className="font-mono text-xs uppercase text-muted-foreground">
@@ -83,7 +83,7 @@ export default function BlogIndexPage({ posts = [] }) {
                 </div>
             </section>
             <section className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x md:mx-auto">
+                <div className="mx-4 max-w-5xl border-x bg-white md:mx-auto">
                     {filteredPosts.length > 0 ? (
                         <ArticleList posts={filteredPosts} />
                     ) : (

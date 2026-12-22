@@ -14,7 +14,7 @@ export function SiteFooter() {
     return (
         <>
             <footer id="contact" className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x md:mx-auto">
+                <div className="mx-4 max-w-5xl border-x bg-white md:mx-auto">
                     <div className="grid grid-cols-1 divide-y md:grid-cols-12 md:divide-x md:divide-y-0">
                         <section className="flex flex-col justify-between gap-6 p-5 sm:p-6 md:col-span-5">
                             <div className="flex flex-col gap-2">
@@ -44,7 +44,7 @@ export function SiteFooter() {
                                     href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-between gap-3 p-5 transition-colors hover:bg-muted sm:p-6"
+                                    className="flex items-center justify-between gap-3 bg-white p-5 transition-opacity hover:opacity-70 sm:p-6"
                                 >
                                     <span className="font-mono text-sm sm:text-base">{label}</span>
                                     <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
@@ -54,8 +54,8 @@ export function SiteFooter() {
                     </div>
                 </div>
             </footer>
-            <section className="w-full border-b bg-muted/50">
-                <div className="mx-4 max-w-5xl border-x px-4 py-10 md:mx-auto sm:px-6">
+            <section className="w-full border-b bg-newsletter-surface">
+                <div className="mx-4 max-w-5xl border-x bg-newsletter-surface px-4 py-10 md:mx-auto sm:px-6">
                     <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                         <div className="flex max-w-md flex-col gap-2">
                             <span className="font-mono text-xs uppercase text-muted-foreground">

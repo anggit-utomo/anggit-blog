@@ -2,7 +2,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 
 export function ArticleRow({ post, compact = false }) {
     return (
-        <article className="flex flex-col gap-4 bg-background p-4 transition-colors hover:bg-muted/50 sm:p-6 md:flex-row md:items-center md:justify-between">
+        <article className="flex flex-col gap-4 bg-white p-4 transition-opacity hover:opacity-80 sm:p-6 md:flex-row md:items-center md:justify-between">
             <header className="flex max-w-prose flex-col gap-2">
                 <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
                     {post.publishedAt} <span aria-hidden="true">·</span> {post.category}

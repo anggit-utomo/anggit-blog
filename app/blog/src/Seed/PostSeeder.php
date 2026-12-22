@@ -23,23 +23,95 @@ readonly class PostSeeder implements SeederInterface
             'summary' => 'A measured migration plan for a single-node cluster, including storage, health checks, and the services I chose to leave alone.',
             'publishedAt' => '2026-12-14',
             'content' => <<<'MD'
-## Start with a reason, not a cluster
+## Why move a working stack?
 
-My Compose stack was doing its job. I moved a handful of services to k3s because I wanted to learn how Kubernetes behaves on hardware I control, not because a single machine needed orchestration. That distinction kept the project small enough to finish.
+My Compose stack was doing its job. I moved a handful of services to k3s because I wanted to learn how Kubernetes behaves on hardware I control, not because one machine needed orchestration. That distinction kept the project small enough to finish. The goal was to learn deployments, service discovery, storage, and upgrades without turning every container into a platform project.
 
-I began with a service inventory: which containers held state, which ports were public, and what depended on local DNS. Then I chose one stateless service as a trial. Its Deployment and Service were easy to replace, and a broken rollout would not interrupt anything important.
+Before changing anything, I made an inventory: service name, image, ports, environment variables, mounted paths, dependencies, and backup location. I marked each service as stateless or stateful. That sounds mundane, but it answered the important question: what would I actually lose if a test deployment went wrong?
+
+I chose a stateless internal service first. It had a health endpoint, no local files, and a simple way to verify requests. That gave me a safe place to learn the difference between a Pod, a Deployment, and a Service before I had to think about databases.
+
+## Make the deployment explicit
+
+The first useful manifest was intentionally boring. It described one replica, a named container port, and probes that tell Kubernetes whether the process has started and can receive traffic:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes-api
+  namespace: home
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notes-api
+  template:
+    metadata:
+      labels:
+        app: notes-api
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/example/notes-api:1.4.2
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-api
+  namespace: home
+spec:
+  selector:
+    app: notes-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+```
+
+The readiness probe controls whether a pod receives Service traffic. The liveness probe is different: a failure can cause a restart. I only used endpoints whose behavior I understood; a probe that depends on every downstream service can make a temporary database outage restart otherwise healthy application processes.
+
+I applied the manifest and checked each layer rather than jumping straight to the browser:
+
+```sh
+kubectl apply -f notes-api.yaml
+kubectl -n home rollout status deployment/notes-api
+kubectl -n home get pods,services
+kubectl -n home logs deployment/notes-api
+```
+
+When the pod was ready, I tested the Service from inside the cluster. Only after that worked did I connect the ingress route. This separated application startup problems from DNS and ingress configuration problems.
 
 ## Storage was the real migration
 
 The confusing part was not writing YAML. It was deciding what a persistent volume meant on one node. I used a local-path provisioner and documented that the data was tied to that machine. A PersistentVolumeClaim makes the dependency explicit; it does not make a disk redundant or a backup.
 
-For each stateful service I stopped writes, copied data, checked ownership, and started the new pod before switching traffic. I kept the Compose definition intact until I had tested a restore. That gave me a rollback path based on data, not optimism.
+For each stateful service I stopped writes, took a fresh backup, copied the data, checked file ownership, and started the new pod before switching traffic. I verified record counts and did a small read/write check. I kept the Compose definition intact until I had tested a restore. That gave me a rollback path based on data, not optimism.
 
-## Keep the operational surface small
+I also resisted putting every setting into a ConfigMap. Non-secret configuration belongs there; credentials do not. For the latter I created a Secret and referred to it from the pod environment. A Kubernetes Secret is an API object with access controls, not automatically encrypted storage in every cluster configuration, so I still restricted access and kept source values out of Git.
 
-I did not migrate every container. A service with a stable Compose setup stayed there while I learned the cluster’s ingress, DNS, and upgrade behavior. The useful result was a better map of my infrastructure, not a larger pile of manifests.
+## Leave the stable parts alone
 
-If you are trying this at home, pick one service, write down how to restore it, and decide what failure you are willing to accept before moving data.
+I did not migrate every container. A service with a stable Compose setup stayed there while I learned the cluster’s ingress, DNS, and upgrade behavior. Docker Compose and Kubernetes can coexist during a gradual migration; there is no prize for converting the whole host in one weekend.
+
+Before moving a stateful service, I wrote down the exact restore steps and checked that a backup could be read. Before an upgrade, I checked the k3s release notes, saved the manifests, and confirmed I had enough disk space. On one node, a cluster upgrade is also a host maintenance event: there is no second worker to absorb the workload.
+
+The useful result was a better map of my infrastructure, not a larger pile of manifests. If you are trying this at home, pick one service, write down how to restore it, and decide what failure you are willing to accept before moving data.
 MD,
         ],
         [

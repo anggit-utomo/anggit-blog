@@ -6,8 +6,8 @@ const navItems = [
 
 export function SiteHeader({ active = "Home" }) {
     return (
-        <header className="sticky top-0 z-50 w-full border-b bg-background">
-            <div className="mx-4 flex max-w-5xl items-center justify-between gap-4 border-x px-4 py-4 md:mx-auto sm:px-6">
+        <header className="sticky top-0 z-50 w-full border-b bg-white">
+            <div className="mx-4 flex max-w-5xl items-center justify-between gap-4 border-x bg-white px-4 py-4 md:mx-auto sm:px-6">
                 <a
                     href="/"
                     className="inline-flex items-center gap-2 font-mono text-sm font-medium tracking-wide text-primary transition-opacity hover:opacity-70"

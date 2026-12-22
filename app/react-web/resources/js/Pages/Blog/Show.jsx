@@ -5,7 +5,7 @@ export default function BlogShowPage({ post }) {
     return (
         <SiteLayout active="Blog">
             <article className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x px-4 py-10 md:mx-auto sm:px-6 md:py-16">
+                <div className="mx-4 max-w-5xl border-x bg-white px-4 py-10 md:mx-auto sm:px-6 md:py-16">
                     <div className="mx-auto flex max-w-3xl flex-col gap-8">
                         <a
                             href="/blog"
@@ -20,7 +20,7 @@ export default function BlogShowPage({ post }) {
                                 <span aria-hidden="true"> · </span>
                                 {post.readTimeMinutes} min read
                             </p>
-                            <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+                            <h1 className="text-balance text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
                                 {post.title}
                             </h1>
                             <p className="text-lg leading-relaxed text-muted-foreground">

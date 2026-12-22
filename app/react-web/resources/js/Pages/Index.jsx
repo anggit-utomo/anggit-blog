@@ -13,7 +13,7 @@ export default function IndexPage({ posts = [] }) {
     return (
         <SiteLayout active="Home">
             <section className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x px-4 py-12 md:mx-auto sm:px-6 md:py-20">
+                <div className="mx-4 max-w-5xl border-x bg-white px-4 py-12 md:mx-auto sm:px-6 md:py-20">
                     <div className="flex max-w-3xl flex-col gap-5 sm:gap-6">
                         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
                             Anggit Ari Utomo
@@ -39,8 +39,8 @@ export default function IndexPage({ posts = [] }) {
                 </div>
             </section>
             <section className="w-full border-b">
-                <div className="mx-4 max-w-5xl border-x md:mx-auto">
-                    <div className="flex items-center justify-between gap-4 border-b bg-muted/50 px-4 py-4 sm:px-6">
+                <div className="mx-4 max-w-5xl border-x bg-white md:mx-auto">
+                    <div className="flex items-center justify-between gap-4 border-b bg-white px-4 py-4 sm:px-6">
                         <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             Latest Articles
                         </h2>
