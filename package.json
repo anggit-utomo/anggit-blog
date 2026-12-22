@@ -20,7 +20,10 @@
   "type": "module",
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/commissioner": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource-variable/reddit-mono": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/ubuntu-mono": "^5.3.1",
     "@inertiajs/react": "^3.12.0",

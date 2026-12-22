@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/manrope";
 @import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/mona-sans";
+@import "@fontsource-variable/commissioner";
+@import "@fontsource-variable/reddit-mono";
 @import "@fontsource/ubuntu-mono/400.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -11,6 +14,9 @@
     --font-heading: var(--font-sans);
     --font-sans: 'Manrope Variable', sans-serif;
     --font-mono: 'Ubuntu Mono', monospace;
+    --font-admin-display: 'Mona Sans Variable', sans-serif;
+    --font-admin-body: 'Commissioner Variable', sans-serif;
+    --font-admin-label: 'Reddit Mono Variable', monospace;
     --font-article: 'Source Serif 4 Variable', serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -121,6 +127,38 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.542 0.034 322.5);
+}
+
+.admin-shell {
+    color-scheme: light;
+    --background: #FFFFFF;
+    --foreground: #1C1B1B;
+    --card: #FFFFFF;
+    --card-foreground: #1C1B1B;
+    --popover: #FFFFFF;
+    --popover-foreground: #1C1B1B;
+    --primary: #000000;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F7F3F2;
+    --secondary-foreground: #1C1B1B;
+    --muted: #F7F3F2;
+    --muted-foreground: #444748;
+    --accent: #F7F3F2;
+    --accent-foreground: #1C1B1B;
+    --border: #C4C7C7;
+    --input: #C4C7C7;
+    --ring: #747878;
+    --radius: 0px;
+    --font-sans: var(--font-admin-body);
+    --font-heading: var(--font-admin-display);
+    --font-mono: var(--font-admin-label);
+    color: #1C1B1B;
+    background: #FFFFFF;
+    font-family: var(--font-admin-body);
+}
+
+.admin-shell :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-admin-display);
 }
 
 @utility bg-drafting-sheet {

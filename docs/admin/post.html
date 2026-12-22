@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Posts &amp; Trash — Admin Console</title>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            /** @type {import('tailwindcss').Config} */
+            globalThis.tailwind = globalThis.tailwind || {};
+            globalThis.tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "light-primary": "#000000",
+                            "light-on-primary": "#FFFFFF",
+                            "light-primary-container": "#1C1B1B",
+                            "light-on-primary-container": "#858383",
+                            "light-secondary": "#5F5E5E",
+                            "light-on-secondary": "#FFFFFF",
+                            "light-secondary-container": "#E5E2E1",
+                            "light-on-secondary-container": "#656464",
+                            "light-tertiary": "#000000",
+                            "light-on-tertiary": "#FFFFFF",
+                            "light-tertiary-container": "#1D1B1A",
+                            "light-on-tertiary-container": "#868381",
+                            "light-error": "#BA1A1A",
+                            "light-on-error": "#FFFFFF",
+                            "light-error-container": "#FFDAD6",
+                            "light-on-error-container": "#93000A",
+                            "light-background": "#FDF8F8",
+                            "light-on-background": "#1C1B1B",
+                            "light-surface": "#FDF8F8",
+                            "light-surface-dim": "#DDD9D8",
+                            "light-surface-bright": "#FDF8F8",
+                            "light-surface-container-lowest": "#FFFFFF",
+                            "light-surface-container-low": "#F7F3F2",
+                            "light-surface-container": "#F1EDEC",
+                            "light-surface-container-high": "#EBE7E6",
+                            "light-surface-container-highest": "#E5E2E1",
+                            "light-on-surface": "#1C1B1B",
+                            "light-surface-variant": "#E0E3E3",
+                            "light-on-surface-variant": "#444748",
+                            "light-outline": "#747878",
+                            "light-outline-variant": "#C4C7C7",
+                            "light-inverse-surface": "#313030",
+                            "light-inverse-on-surface": "#F4F0EF",
+                            "light-inverse-primary": "#C8C6C5",
+                            "light-shadow": "#000000",
+                            "light-scrim": "#000000",
+                            "dark-primary": "#C8C6C5",
+                            "dark-on-primary": "#313030",
+                            "dark-primary-container": "#111111",
+                            "dark-on-primary-container": "#7E7C7C",
+                            "dark-secondary": "#C9C6C5",
+                            "dark-on-secondary": "#313030",
+                            "dark-secondary-container": "#484646",
+                            "dark-on-secondary-container": "#B7B4B4",
+                            "dark-tertiary": "#CAC6C3",
+                            "dark-on-tertiary": "#32302F",
+                            "dark-tertiary-container": "#121110",
+                            "dark-on-tertiary-container": "#7F7C7A",
+                            "dark-error": "#FFB4AB",
+                            "dark-on-error": "#690005",
+                            "dark-error-container": "#93000A",
+                            "dark-on-error-container": "#FFDAD6",
+                            "dark-background": "#141313",
+                            "dark-on-background": "#E5E2E1",
+                            "dark-surface": "#141313",
+                            "dark-surface-dim": "#141313",
+                            "dark-surface-bright": "#3A3939",
+                            "dark-surface-container-lowest": "#0E0E0E",
+                            "dark-surface-container-low": "#1C1B1B",
+                            "dark-surface-container": "#201F1F",
+                            "dark-surface-container-high": "#2B2A2A",
+                            "dark-surface-container-highest": "#353434",
+                            "dark-on-surface": "#E5E2E1",
+                            "dark-surface-variant": "#444748",
+                            "dark-on-surface-variant": "#C4C7C7",
+                            "dark-outline": "#8E9192",
+                            "dark-outline-variant": "#444748",
+                            "dark-inverse-surface": "#E5E2E1",
+                            "dark-inverse-on-surface": "#313030",
+                            "dark-inverse-primary": "#5F5E5E",
+                            "dark-shadow": "#000000",
+                            "dark-scrim": "#000000",
+                        },
+                        borderRadius: {
+                            none: "0px",
+                            sm: "0px",
+                            DEFAULT: "0px",
+                            md: "0px",
+                            lg: "0px",
+                            xl: "0px",
+                            full: "0px",
+                        },
+                        spacing: {
+                            "gutter-xs": "4px",
+                            "gutter-sm": "8px",
+                            "gutter-md": "16px",
+                            "gutter-lg": "24px",
+                            "gutter-xl": "32px",
+                            "section-sm": "40px",
+                            "section-md": "64px",
+                            "section-lg": "88px",
+                            "page-margin": "24px",
+                        },
+                        fontFamily: {
+                            display: ['"Mona Sans"', "sans-serif"],
+                            headline: ['"Mona Sans"', "sans-serif"],
+                            title: ['"Mona Sans"', "sans-serif"],
+                            body: ['"Commissioner"', "sans-serif"],
+                            label: ['"Reddit Mono"', "sans-serif"],
+                            mono: ['"Reddit Mono"', "monospace"],
+                        },
+                        fontSize: {
+                            "display-lg": [
+                                "56px",
+                                {
+                                    lineHeight: "62px",
+                                    letterSpacing: "-1.5px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "display-lg-mobile": [
+                                "32px",
+                                {
+                                    lineHeight: "38px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-lg": [
+                                "36px",
+                                {
+                                    lineHeight: "44px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-lg-mobile": [
+                                "28px",
+                                {
+                                    lineHeight: "34px",
+                                    letterSpacing: "-0.5px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-md": [
+                                "24px",
+                                {
+                                    lineHeight: "32px",
+                                    letterSpacing: "-0.35px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-lg": [
+                                "20px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "-0.2px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-md": [
+                                "16px",
+                                {
+                                    lineHeight: "24px",
+                                    letterSpacing: "-0.1px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-lg": [
+                                "18px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-md": [
+                                "16px",
+                                {
+                                    lineHeight: "26px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-sm": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "label-lg": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.2px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-md": [
+                                "13px",
+                                {
+                                    lineHeight: "18px",
+                                    letterSpacing: "0.25px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-sm": [
+                                "12px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.4px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "mono-md": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                        },
+                        transitionDuration: {
+                            "state-change": "120ms",
+                            "surface-enter": "180ms",
+                            "surface-exit": "120ms",
+                        },
+                        transitionDelay: {
+                            "state-change": "0ms",
+                            "surface-enter": "0ms",
+                            "surface-exit": "0ms",
+                        },
+                        transitionTimingFunction: {
+                            "state-change": "ease-out",
+                            "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+                            "surface-exit": "cubic-bezier(0.3, 0, 1, 1)",
+                        },
+                    },
+                },
+            };
+            if (typeof module !== "undefined")
+                module.exports = globalThis.tailwind.config;
+        </script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+            rel="stylesheet"
+        />
+        <style>
+            .material-symbols-outlined,
+            .material-symbols-rounded,
+            .material-symbols-sharp,
+            .material-icons {
+                display: inline-block;
+                width: 1em;
+                height: 1em;
+                line-height: 1 !important;
+                box-sizing: content-box;
+                overflow: hidden;
+                white-space: nowrap;
+                direction: ltr;
+                vertical-align: middle;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body
+        class="min-h-[1024px] bg-light-surface-container-lowest text-light-on-surface antialiased selection:bg-light-primary selection:text-light-on-primary"
+        data-stitch-vh="min-h-[1024px]===min-h-screen"
+    >
+        <div
+            class="min-h-[1024px] flex flex-col lg:flex-row"
+            data-stitch-vh="min-h-[1024px]===min-h-screen"
+        >
+            <!-- Left Sidebar -->
+            <aside
+                class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between"
+            >
+                <div>
+                    <div
+                        class="h-16 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm"
+                    >
+                        <a
+                            href="../admin-dashboard/AdminDashboard.html"
+                            class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-light-primary hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-block w-3 h-3 bg-light-primary"
+                                aria-hidden="true"
+                            ></span>
+                            <span data-design-text-token="label-lg"
+                                >ANGGIT.UTOMO</span
+                            >
+                        </a>
+                        <span
+                            class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                            data-design-text-token="label-sm"
+                            >ADMIN</span
+                        >
+                    </div>
+
+                    <nav
+                        aria-label="Admin sidebar"
+                        class="p-gutter-md flex flex-col gap-gutter-xs"
+                    >
+                        <span
+                            class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant"
+                            data-design-text-token="label-sm"
+                            >MENU</span
+                        >
+                        <a
+                            href="../admin-dashboard/AdminDashboard.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >dashboard</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Overview</span
+                                >
+                            </span>
+                        </a>
+                        <a
+                            href="../admin-posts/AdminPosts.html"
+                            aria-current="page"
+                            class="px-gutter-sm py-gutter-sm bg-light-primary text-light-on-primary flex items-center justify-between font-label text-label-md"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >article</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Posts</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >18</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-post-editor/AdminPostEditor.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >edit_note</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Post Editor</span
+                                >
+                            </span>
+                        </a>
+                        <a
+                            href="../admin-categories/AdminCategories.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >folder</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Categories</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >5</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-comments/AdminComments.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >chat_bubble</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Comments</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >4</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-subscribers/AdminSubscribers.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >mail</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Subscribers</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >612</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-analytics/AdminAnalytics.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >bar_chart</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Analytics</span
+                                >
+                            </span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div
+                    class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm"
+                >
+                    <a
+                        href="../index/Home.html"
+                        class="px-gutter-sm py-gutter-sm border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary flex items-center justify-between font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change"
+                    >
+                        <span data-design-text-token="label-md"
+                            >View public site</span
+                        >
+                        <span
+                            class="material-symbols-outlined text-label-md"
+                            aria-hidden="true"
+                            >north_east</span
+                        >
+                    </a>
+                    <div
+                        class="px-gutter-xs flex items-center justify-between font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                    >
+                        <span data-design-text-token="label-sm">APP/ADMIN</span>
+                        <span data-design-text-token="label-sm"
+                            >AUTHENTICATED</span
+                        >
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Main Column -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <!-- Sticky Top Bar -->
+                <header
+                    class="sticky top-0 z-40 h-16 px-gutter-lg border-b border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md"
+                >
+                    <span
+                        class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                        data-design-text-token="label-sm"
+                        >APP/ADMIN / POSTS &amp; TRASH · TZ: ASIA/JAKARTA</span
+                    >
+
+                    <div class="flex items-center gap-gutter-sm shrink-0">
+                        <a
+                            href="../admin-categories/AdminCategories.html"
+                            data-component-id="button-secondary"
+                            data-component-type="button"
+                            data-component-variant="secondary"
+                            class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary"
+                        >
+                            <span
+                                class="material-symbols-outlined text-title-md"
+                                aria-hidden="true"
+                                >folder</span
+                            >
+                            <span data-design-text-token="label-md"
+                                >Manage Categories</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-post-editor/AdminPostEditor.html"
+                            data-component-id="button-primary"
+                            data-component-type="button"
+                            data-component-variant="primary"
+                            class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary border border-light-primary rounded-none font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
+                        >
+                            <span
+                                class="material-symbols-outlined text-title-md"
+                                aria-hidden="true"
+                                >add</span
+                            >
+                            <span data-design-text-token="label-md"
+                                >Create Post</span
+                            >
+                        </a>
+                    </div>
+                </header>
+
+                <main class="flex-1">
+                    <!-- Page Header -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-lg"
+                    >
+                        <div class="flex flex-col gap-gutter-xs">
+                            <h1
+                                class="font-headline text-headline-lg text-light-on-surface"
+                                data-design-text-token="headline-lg"
+                            >
+                                Posts &amp; Trash
+                            </h1>
+                            <p
+                                class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty"
+                                data-design-text-token="body-md"
+                            >
+                                Search, publish, schedule, soft-delete, or
+                                restore blog articles. Only published posts
+                                appear on public routes.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Filter & Search Toolbar -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md"
+                    >
+                        <div
+                            class="flex flex-wrap items-center gap-gutter-xs"
+                            role="group"
+                            aria-label="Filter posts by state"
+                        >
+                            <button
+                                type="button"
+                                data-status="ALL"
+                                class="status-btn px-gutter-sm py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary rounded-none font-label text-label-sm"
+                            >
+                                All (18)
+                            </button>
+                            <button
+                                type="button"
+                                data-status="PUBLISHED"
+                                class="status-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-sm hover:border-light-primary"
+                            >
+                                Published (14)
+                            </button>
+                            <button
+                                type="button"
+                                data-status="DRAFT"
+                                class="status-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-sm hover:border-light-primary"
+                            >
+                                Draft (3)
+                            </button>
+                            <button
+                                type="button"
+                                data-status="SCHEDULED"
+                                class="status-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-sm hover:border-light-primary"
+                            >
+                                Scheduled (1)
+                            </button>
+                            <button
+                                type="button"
+                                data-status="TRASH"
+                                class="status-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-sm hover:border-light-primary"
+                            >
+                                Trash (2)
+                            </button>
+                        </div>
+
+                        <div
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm"
+                        >
+                            <select
+                                id="category-filter"
+                                aria-label="Filter by active category"
+                                class="px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-mono text-label-md focus:border-light-primary focus:ring-0 focus:outline-none"
+                            >
+                                <option value="ALL">All Categories</option>
+                                <option value="KUBERNETES">Kubernetes</option>
+                                <option value="DOCKER">Docker</option>
+                                <option value="PHP">PHP</option>
+                                <option value="JAVASCRIPT">JavaScript</option>
+                                <option value="SELF-HOSTING">
+                                    Self-Hosting
+                                </option>
+                                <option value="UNCATEGORIZED">
+                                    Uncategorized
+                                </option>
+                            </select>
+
+                            <div
+                                class="relative flex items-center w-full sm:w-64"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    class="material-symbols-outlined absolute left-gutter-sm text-light-on-surface-variant text-title-md pointer-events-none"
+                                    >search</span
+                                >
+                                <input
+                                    id="admin-post-search"
+                                    type="search"
+                                    aria-label="Search posts by title or slug"
+                                    placeholder="Search title or slug..."
+                                    class="w-full pl-9 pr-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-mono text-label-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-0 focus:outline-none"
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Posts Table -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-lowest"
+                    >
+                        <div
+                            class="hidden sm:grid sm:grid-cols-12 px-gutter-lg py-gutter-sm border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant"
+                        >
+                            <div class="col-span-5">
+                                <span data-design-text-token="label-sm"
+                                    >TITLE &amp; SLUG</span
+                                >
+                            </div>
+                            <div class="col-span-2">
+                                <span data-design-text-token="label-sm"
+                                    >CATEGORIES</span
+                                >
+                            </div>
+                            <div class="col-span-2">
+                                <span data-design-text-token="label-sm"
+                                    >STATE</span
+                                >
+                            </div>
+                            <div class="col-span-1">
+                                <span data-design-text-token="label-sm"
+                                    >AUDIO</span
+                                >
+                            </div>
+                            <div class="col-span-2 text-right">
+                                <span data-design-text-token="label-sm"
+                                    >ACTIONS</span
+                                >
+                            </div>
+                        </div>
+
+                        <div
+                            id="posts-list"
+                            class="divide-y divide-light-outline-variant"
+                        >
+                            <!-- Row 1: Scheduled -->
+                            <div
+                                data-status="SCHEDULED"
+                                data-categories="KUBERNETES,DOCKER"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >Zero-Downtime k3s Rollouts on
+                                        Single-Node VPS</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/zero-downtime-k3s-rollouts · Dec
+                                        28, 09:00 WIB</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >KUBERNETES</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >DOCKER</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-high text-light-on-surface border border-light-outline-variant font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >SCHEDULED</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                >
+                                    PENDING
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <a
+                                        href="../admin-post-editor/AdminPostEditor.html"
+                                        class="font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                        >Edit</a
+                                    >
+                                    <button
+                                        type="button"
+                                        class="trash-btn font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Trash
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Draft -->
+                            <div
+                                data-status="DRAFT"
+                                data-categories="KUBERNETES,SELF-HOSTING"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >WireGuard Mesh Routing Between VPS and
+                                        Homelab</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/wireguard-mesh-vps-homelab</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >KUBERNETES</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >SELF-HOSTING</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-high text-light-on-surface border border-light-outline-variant font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >DRAFT</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                >
+                                    —
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <a
+                                        href="../admin-post-editor/AdminPostEditor.html"
+                                        class="font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                        >Edit</a
+                                    >
+                                    <button
+                                        type="button"
+                                        class="trash-btn font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Trash
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Published -->
+                            <div
+                                data-status="PUBLISHED"
+                                data-categories="KUBERNETES,DOCKER"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >Moving Twelve Self-Hosted Services from
+                                        Docker Compose to k3s</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/docker-compose-to-k3s · 1,420
+                                        views</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >KUBERNETES</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >DOCKER</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-primary font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >PUBLISHED</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    CACHED
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <a
+                                        href="../admin-post-editor/AdminPostEditor.html"
+                                        class="font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                        >Edit</a
+                                    >
+                                    <button
+                                        type="button"
+                                        class="trash-btn font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Trash
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Row 4: Published -->
+                            <div
+                                data-status="PUBLISHED"
+                                data-categories="PHP"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >Why I Still Reach for PHP 8.4 for Solo
+                                        Backend Projects</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/php-84-solo-backend · 984
+                                        views</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >PHP</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-primary font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >PUBLISHED</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    CACHED
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <a
+                                        href="../admin-post-editor/AdminPostEditor.html"
+                                        class="font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                        >Edit</a
+                                    >
+                                    <button
+                                        type="button"
+                                        class="trash-btn font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Trash
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Row 5: Published -->
+                            <div
+                                data-status="PUBLISHED"
+                                data-categories="JAVASCRIPT"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >Zero-Dependency HTTP Routers in Modern
+                                        Node.js</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/zero-dep-http-routers-node · 760
+                                        views</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >JAVASCRIPT</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-primary font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >PUBLISHED</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    CACHED
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <a
+                                        href="../admin-post-editor/AdminPostEditor.html"
+                                        class="font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                        >Edit</a
+                                    >
+                                    <button
+                                        type="button"
+                                        class="trash-btn font-label text-label-sm text-light-on-surface-variant hover:text-light-primary"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Trash
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Row 6: Soft-deleted (Trash) -->
+                            <div
+                                data-status="TRASH"
+                                data-categories="UNCATEGORIZED"
+                                class="post-row grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low"
+                                hidden
+                            >
+                                <div
+                                    class="sm:col-span-5 flex flex-col gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-title text-title-md text-light-on-surface"
+                                        data-design-text-token="title-md"
+                                        >Migrating Legacy Vagrant Boxes to
+                                        Lima</span
+                                    >
+                                    <span
+                                        class="font-mono text-label-sm text-light-on-surface-variant"
+                                        data-design-text-token="label-sm"
+                                        >/blog/vagrant-to-lima · Soft-deleted
+                                        Dec 18</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-2 flex flex-wrap gap-gutter-xs"
+                                >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                                        data-design-text-token="label-sm"
+                                        >UNCATEGORIZED</span
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span
+                                        class="inline-block px-gutter-sm py-gutter-xs bg-light-surface-container-high text-light-on-surface border border-light-outline-variant font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >TRASHED</span
+                                    >
+                                </div>
+                                <div
+                                    class="sm:col-span-1 font-mono text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                >
+                                    —
+                                </div>
+                                <div
+                                    class="sm:col-span-2 sm:text-right flex items-center sm:justify-end gap-gutter-md"
+                                >
+                                    <button
+                                        type="button"
+                                        class="restore-btn font-label text-label-sm text-light-primary border-b border-light-primary pb-0.5 hover:opacity-75"
+                                        data-design-text-token="label-sm"
+                                    >
+                                        Restore
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <!-- Admin Footer Band -->
+                <footer
+                    class="w-full border-b border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm"
+                >
+                    <span
+                        class="font-label text-label-sm text-light-on-surface-variant"
+                        data-design-text-token="label-sm"
+                        >ANGGIT.UTOMO · APP/ADMIN</span
+                    >
+                    <span
+                        class="font-mono text-label-sm text-light-on-surface-variant tabular-nums"
+                        data-design-text-token="label-sm"
+                        >DOMAIN: APP/BLOG · REACT-WEB</span
+                    >
+                </footer>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var searchInput = document.getElementById("admin-post-search");
+                var categoryFilter = document.getElementById("category-filter");
+                var statusButtons = document.querySelectorAll(".status-btn");
+                var rows = document.querySelectorAll(".post-row");
+                var activeStatus = "ALL";
+
+                function applyFilters() {
+                    var query = (searchInput ? searchInput.value : "")
+                        .toLowerCase()
+                        .trim();
+                    var cat = categoryFilter ? categoryFilter.value : "ALL";
+                    rows.forEach(function (row) {
+                        var status = row.getAttribute("data-status") || "";
+                        var cats = (
+                            row.getAttribute("data-categories") || ""
+                        ).split(",");
+                        var text = row.textContent.toLowerCase();
+                        var matchesStatus =
+                            activeStatus === "ALL"
+                                ? status !== "TRASH"
+                                : status === activeStatus;
+                        var matchesCat =
+                            cat === "ALL" || cats.indexOf(cat) !== -1;
+                        var matchesQuery = !query || text.indexOf(query) !== -1;
+                        row.hidden = !(
+                            matchesStatus &&
+                            matchesCat &&
+                            matchesQuery
+                        );
+                    });
+                }
+
+                if (searchInput)
+                    searchInput.addEventListener("input", applyFilters);
+                if (categoryFilter)
+                    categoryFilter.addEventListener("change", applyFilters);
+
+                statusButtons.forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        activeStatus = btn.getAttribute("data-status") || "ALL";
+                        statusButtons.forEach(function (b) {
+                            b.className =
+                                "status-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-sm hover:border-light-primary";
+                        });
+                        btn.className =
+                            "status-btn px-gutter-sm py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary rounded-none font-label text-label-sm";
+                        applyFilters();
+                    });
+                });
+
+                document.querySelectorAll(".trash-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        var row = btn.closest(".post-row");
+                        if (row) {
+                            row.setAttribute("data-status", "TRASH");
+                            applyFilters();
+                        }
+                    });
+                });
+
+                document
+                    .querySelectorAll(".restore-btn")
+                    .forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            var row = btn.closest(".post-row");
+                            if (row) {
+                                row.setAttribute("data-status", "DRAFT");
+                                applyFilters();
+                            }
+                        });
+                    });
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Comments Moderation — Admin Console</title>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            /** @type {import('tailwindcss').Config} */
+            globalThis.tailwind = globalThis.tailwind || {};
+            globalThis.tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "light-primary": "#000000",
+                            "light-on-primary": "#FFFFFF",
+                            "light-primary-container": "#1C1B1B",
+                            "light-on-primary-container": "#858383",
+                            "light-secondary": "#5F5E5E",
+                            "light-on-secondary": "#FFFFFF",
+                            "light-secondary-container": "#E5E2E1",
+                            "light-on-secondary-container": "#656464",
+                            "light-tertiary": "#000000",
+                            "light-on-tertiary": "#FFFFFF",
+                            "light-tertiary-container": "#1D1B1A",
+                            "light-on-tertiary-container": "#868381",
+                            "light-error": "#BA1A1A",
+                            "light-on-error": "#FFFFFF",
+                            "light-error-container": "#FFDAD6",
+                            "light-on-error-container": "#93000A",
+                            "light-background": "#FDF8F8",
+                            "light-on-background": "#1C1B1B",
+                            "light-surface": "#FDF8F8",
+                            "light-surface-dim": "#DDD9D8",
+                            "light-surface-bright": "#FDF8F8",
+                            "light-surface-container-lowest": "#FFFFFF",
+                            "light-surface-container-low": "#F7F3F2",
+                            "light-surface-container": "#F1EDEC",
+                            "light-surface-container-high": "#EBE7E6",
+                            "light-surface-container-highest": "#E5E2E1",
+                            "light-on-surface": "#1C1B1B",
+                            "light-surface-variant": "#E0E3E3",
+                            "light-on-surface-variant": "#444748",
+                            "light-outline": "#747878",
+                            "light-outline-variant": "#C4C7C7",
+                            "light-inverse-surface": "#313030",
+                            "light-inverse-on-surface": "#F4F0EF",
+                            "light-inverse-primary": "#C8C6C5",
+                            "light-shadow": "#000000",
+                            "light-scrim": "#000000",
+                            "dark-primary": "#C8C6C5",
+                            "dark-on-primary": "#313030",
+                            "dark-primary-container": "#111111",
+                            "dark-on-primary-container": "#7E7C7C",
+                            "dark-secondary": "#C9C6C5",
+                            "dark-on-secondary": "#313030",
+                            "dark-secondary-container": "#484646",
+                            "dark-on-secondary-container": "#B7B4B4",
+                            "dark-tertiary": "#CAC6C3",
+                            "dark-on-tertiary": "#32302F",
+                            "dark-tertiary-container": "#121110",
+                            "dark-on-tertiary-container": "#7F7C7A",
+                            "dark-error": "#FFB4AB",
+                            "dark-on-error": "#690005",
+                            "dark-error-container": "#93000A",
+                            "dark-on-error-container": "#FFDAD6",
+                            "dark-background": "#141313",
+                            "dark-on-background": "#E5E2E1",
+                            "dark-surface": "#141313",
+                            "dark-surface-dim": "#141313",
+                            "dark-surface-bright": "#3A3939",
+                            "dark-surface-container-lowest": "#0E0E0E",
+                            "dark-surface-container-low": "#1C1B1B",
+                            "dark-surface-container": "#201F1F",
+                            "dark-surface-container-high": "#2B2A2A",
+                            "dark-surface-container-highest": "#353434",
+                            "dark-on-surface": "#E5E2E1",
+                            "dark-surface-variant": "#444748",
+                            "dark-on-surface-variant": "#C4C7C7",
+                            "dark-outline": "#8E9192",
+                            "dark-outline-variant": "#444748",
+                            "dark-inverse-surface": "#E5E2E1",
+                            "dark-inverse-on-surface": "#313030",
+                            "dark-inverse-primary": "#5F5E5E",
+                            "dark-shadow": "#000000",
+                            "dark-scrim": "#000000",
+                        },
+                        borderRadius: {
+                            none: "0px",
+                            sm: "0px",
+                            DEFAULT: "0px",
+                            md: "0px",
+                            lg: "0px",
+                            xl: "0px",
+                            full: "0px",
+                        },
+                        spacing: {
+                            "gutter-xs": "4px",
+                            "gutter-sm": "8px",
+                            "gutter-md": "16px",
+                            "gutter-lg": "24px",
+                            "gutter-xl": "32px",
+                            "section-sm": "40px",
+                            "section-md": "64px",
+                            "section-lg": "88px",
+                            "page-margin": "24px",
+                        },
+                        fontFamily: {
+                            display: ['"Mona Sans"', "sans-serif"],
+                            headline: ['"Mona Sans"', "sans-serif"],
+                            title: ['"Mona Sans"', "sans-serif"],
+                            body: ['"Commissioner"', "sans-serif"],
+                            label: ['"Reddit Mono"', "sans-serif"],
+                            mono: ['"Reddit Mono"', "monospace"],
+                        },
+                        fontSize: {
+                            "display-lg": [
+                                "56px",
+                                {
+                                    lineHeight: "62px",
+                                    letterSpacing: "-1.5px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "display-lg-mobile": [
+                                "32px",
+                                {
+                                    lineHeight: "38px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-lg": [
+                                "36px",
+                                {
+                                    lineHeight: "44px",
+                                    letterSpacing: "-0.75px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-lg-mobile": [
+                                "28px",
+                                {
+                                    lineHeight: "34px",
+                                    letterSpacing: "-0.5px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-md": [
+                                "24px",
+                                {
+                                    lineHeight: "32px",
+                                    letterSpacing: "-0.35px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-lg": [
+                                "20px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "-0.2px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "title-md": [
+                                "16px",
+                                {
+                                    lineHeight: "24px",
+                                    letterSpacing: "-0.1px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-lg": [
+                                "18px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-md": [
+                                "16px",
+                                {
+                                    lineHeight: "26px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-sm": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "label-lg": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.2px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-md": [
+                                "13px",
+                                {
+                                    lineHeight: "18px",
+                                    letterSpacing: "0.25px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "label-sm": [
+                                "12px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.4px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                            "mono-md": [
+                                "14px",
+                                {
+                                    lineHeight: "22px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                        },
+                        transitionDuration: {
+                            "state-change": "120ms",
+                            "surface-enter": "180ms",
+                            "surface-exit": "120ms",
+                        },
+                        transitionDelay: {
+                            "state-change": "0ms",
+                            "surface-enter": "0ms",
+                            "surface-exit": "0ms",
+                        },
+                        transitionTimingFunction: {
+                            "state-change": "ease-out",
+                            "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+                            "surface-exit": "cubic-bezier(0.3, 0, 1, 1)",
+                        },
+                    },
+                },
+            };
+            if (typeof module !== "undefined")
+                module.exports = globalThis.tailwind.config;
+        </script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@400;500&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+            rel="stylesheet"
+        />
+        <style>
+            .material-symbols-outlined,
+            .material-symbols-rounded,
+            .material-symbols-sharp,
+            .material-icons {
+                display: inline-block;
+                width: 1em;
+                height: 1em;
+                line-height: 1 !important;
+                box-sizing: content-box;
+                overflow: hidden;
+                white-space: nowrap;
+                direction: ltr;
+                vertical-align: middle;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body
+        class="min-h-[1024px] bg-light-surface-container-lowest text-light-on-surface antialiased selection:bg-light-primary selection:text-light-on-primary"
+        data-stitch-vh="min-h-[1024px]===min-h-screen"
+    >
+        <div
+            class="min-h-[1024px] flex flex-col lg:flex-row"
+            data-stitch-vh="min-h-[1024px]===min-h-screen"
+        >
+            <!-- Left Sidebar -->
+            <aside
+                class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between"
+            >
+                <div>
+                    <div
+                        class="h-16 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm"
+                    >
+                        <a
+                            href="../admin-dashboard/AdminDashboard.html"
+                            class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-light-primary hover:opacity-75 transition-opacity duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-block w-3 h-3 bg-light-primary"
+                                aria-hidden="true"
+                            ></span>
+                            <span data-design-text-token="label-lg"
+                                >ANGGIT.UTOMO</span
+                            >
+                        </a>
+                        <span
+                            class="font-label text-label-sm text-light-on-surface-variant border border-light-outline-variant px-gutter-xs py-0.5"
+                            data-design-text-token="label-sm"
+                            >ADMIN</span
+                        >
+                    </div>
+
+                    <nav
+                        aria-label="Admin sidebar"
+                        class="p-gutter-md flex flex-col gap-gutter-xs"
+                    >
+                        <span
+                            class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant"
+                            data-design-text-token="label-sm"
+                            >MENU</span
+                        >
+                        <a
+                            href="../admin-dashboard/AdminDashboard.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >dashboard</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Overview</span
+                                >
+                            </span>
+                        </a>
+                        <a
+                            href="../admin-posts/AdminPosts.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >article</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Posts</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >18</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-post-editor/AdminPostEditor.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >edit_note</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Post Editor</span
+                                >
+                            </span>
+                        </a>
+                        <a
+                            href="../admin-categories/AdminCategories.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >folder</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Categories</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >5</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-comments/AdminComments.html"
+                            aria-current="page"
+                            class="px-gutter-sm py-gutter-sm bg-light-primary text-light-on-primary flex items-center justify-between font-label text-label-md"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >chat_bubble</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Comments</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >4</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-subscribers/AdminSubscribers.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >mail</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Subscribers</span
+                                >
+                            </span>
+                            <span
+                                class="font-mono text-label-sm tabular-nums"
+                                data-design-text-token="label-sm"
+                                >612</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-analytics/AdminAnalytics.html"
+                            class="px-gutter-sm py-gutter-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary flex items-center justify-between font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                            <span
+                                class="inline-flex items-center gap-gutter-sm"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-title-md"
+                                    aria-hidden="true"
+                                    >bar_chart</span
+                                >
+                                <span data-design-text-token="label-md"
+                                    >Analytics</span
+                                >
+                            </span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div
+                    class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm"
+                >
+                    <a
+                        href="../index/Home.html"
+                        class="px-gutter-sm py-gutter-sm border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low hover:border-light-primary flex items-center justify-between font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change"
+                    >
+                        <span data-design-text-token="label-md"
+                            >View public site</span
+                        >
+                        <span
+                            class="material-symbols-outlined text-label-md"
+                            aria-hidden="true"
+                            >north_east</span
+                        >
+                    </a>
+                    <div
+                        class="px-gutter-xs flex items-center justify-between font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                    >
+                        <span data-design-text-token="label-sm">APP/ADMIN</span>
+                        <span data-design-text-token="label-sm"
+                            >AUTHENTICATED</span
+                        >
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Main Column -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <!-- Sticky Top Bar -->
+                <header
+                    class="sticky top-0 z-40 h-16 px-gutter-lg border-b border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md"
+                >
+                    <span
+                        class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                        data-design-text-token="label-sm"
+                        >APP/ADMIN / COMMENTS · PRE-MODERATION QUEUE</span
+                    >
+
+                    <div class="flex items-center gap-gutter-sm shrink-0">
+                        <a
+                            href="../admin-categories/AdminCategories.html"
+                            data-component-id="button-secondary"
+                            data-component-type="button"
+                            data-component-variant="secondary"
+                            class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-none font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary"
+                        >
+                            <span
+                                class="material-symbols-outlined text-title-md"
+                                aria-hidden="true"
+                                >folder</span
+                            >
+                            <span data-design-text-token="label-md"
+                                >Manage Categories</span
+                            >
+                        </a>
+                        <a
+                            href="../admin-post-editor/AdminPostEditor.html"
+                            data-component-id="button-primary"
+                            data-component-type="button"
+                            data-component-variant="primary"
+                            class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary border border-light-primary rounded-none font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
+                        >
+                            <span
+                                class="material-symbols-outlined text-title-md"
+                                aria-hidden="true"
+                                >add</span
+                            >
+                            <span data-design-text-token="label-md"
+                                >Create Post</span
+                            >
+                        </a>
+                    </div>
+                </header>
+
+                <main class="flex-1">
+                    <!-- Page Header -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-lg"
+                    >
+                        <div class="flex flex-col gap-gutter-xs">
+                            <h1
+                                class="font-headline text-headline-lg text-light-on-surface"
+                                data-design-text-token="headline-lg"
+                            >
+                                Comments Moderation
+                            </h1>
+                            <p
+                                class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty"
+                                data-design-text-token="body-md"
+                            >
+                                Account-free reader comments collecting nickname
+                                and text only. New comments stay pending until
+                                approved. Rate-limit and honeypot protections
+                                are active; no email notifications are sent.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Moderation Tabs -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
+                    >
+                        <div
+                            class="flex items-center gap-gutter-xs"
+                            role="group"
+                            aria-label="Filter comments by moderation state"
+                        >
+                            <button
+                                type="button"
+                                data-state="PENDING"
+                                class="comment-tab px-gutter-sm py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm"
+                            >
+                                Pending (4)
+                            </button>
+                            <button
+                                type="button"
+                                data-state="APPROVED"
+                                class="comment-tab px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary"
+                            >
+                                Approved (28)
+                            </button>
+                            <button
+                                type="button"
+                                data-state="REJECTED"
+                                class="comment-tab px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary"
+                            >
+                                Rejected (6)
+                            </button>
+                        </div>
+
+                        <span
+                            class="font-mono text-label-sm text-light-on-surface-variant"
+                            data-design-text-token="label-sm"
+                            >ESCAPED OUTPUT · PARAMETERIZED SQL</span
+                        >
+                    </section>
+
+                    <!-- Comments Queue -->
+                    <section
+                        class="w-full border-b border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant"
+                    >
+                        <div
+                            data-state="PENDING"
+                            class="comment-row p-gutter-lg flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-md"
+                        >
+                            <div
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="font-mono text-mono-md text-light-on-surface"
+                                        data-design-text-token="mono-md"
+                                        >bagas_k8s</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                        data-design-text-token="label-sm"
+                                        >2026-12-21 22:50 WIB</span
+                                    >
+                                    <span
+                                        class="px-gutter-xs py-0.5 bg-light-surface-container-high text-light-on-surface border border-light-outline-variant font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >PENDING</span
+                                    >
+                                </div>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    Did you keep SQLite or migrate to Postgres
+                                    before moving the twelve containers to k3s?
+                                </p>
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >On: Moving Twelve Self-Hosted Services from
+                                    Docker Compose to k3s</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-center gap-gutter-sm shrink-0"
+                            >
+                                <button
+                                    type="button"
+                                    class="approve-btn px-gutter-md py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm hover:bg-light-primary-container"
+                                    data-design-text-token="label-sm"
+                                >
+                                    Approve
+                                </button>
+                                <button
+                                    type="button"
+                                    class="reject-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            data-state="PENDING"
+                            class="comment-row p-gutter-lg flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-md"
+                        >
+                            <div
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="font-mono text-mono-md text-light-on-surface"
+                                        data-design-text-token="mono-md"
+                                        >sari.php</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                        data-design-text-token="label-sm"
+                                        >2026-12-21 20:15 WIB</span
+                                    >
+                                    <span
+                                        class="px-gutter-xs py-0.5 bg-light-surface-container-high text-light-on-surface border border-light-outline-variant font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >PENDING</span
+                                    >
+                                </div>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    Property hooks in PHP 8.4 cleaned up so much
+                                    boilerplate in our domain DTOs.
+                                </p>
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >On: Why I Still Reach for PHP 8.4 for Solo
+                                    Backend Projects</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-center gap-gutter-sm shrink-0"
+                            >
+                                <button
+                                    type="button"
+                                    class="approve-btn px-gutter-md py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm hover:bg-light-primary-container"
+                                    data-design-text-token="label-sm"
+                                >
+                                    Approve
+                                </button>
+                                <button
+                                    type="button"
+                                    class="reject-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            data-state="APPROVED"
+                            class="comment-row p-gutter-lg flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-md"
+                            hidden
+                        >
+                            <div
+                                class="flex flex-col gap-gutter-xs max-w-prose"
+                            >
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="font-mono text-mono-md text-light-on-surface"
+                                        data-design-text-token="mono-md"
+                                        >dimas_node</span
+                                    >
+                                    <span
+                                        class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                                        data-design-text-token="label-sm"
+                                        >2026-12-19 11:04 WIB</span
+                                    >
+                                    <span
+                                        class="px-gutter-xs py-0.5 bg-light-surface-container-lowest text-light-primary border border-light-primary font-label text-label-sm"
+                                        data-design-text-token="label-sm"
+                                        >APPROVED</span
+                                    >
+                                </div>
+                                <p
+                                    class="font-body text-body-md text-light-on-surface text-pretty"
+                                    data-design-text-token="body-md"
+                                >
+                                    URLPattern in Node 22+ made our internal
+                                    webhook service completely dependency-free.
+                                </p>
+                                <span
+                                    class="font-label text-label-sm text-light-on-surface-variant"
+                                    data-design-text-token="label-sm"
+                                    >On: Zero-Dependency HTTP Routers in Modern
+                                    Node.js</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-center gap-gutter-sm shrink-0"
+                            >
+                                <button
+                                    type="button"
+                                    class="reject-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary"
+                                    data-design-text-token="label-sm"
+                                >
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <!-- Admin Footer Band -->
+                <footer
+                    class="w-full border-b border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm"
+                >
+                    <span
+                        class="font-label text-label-sm text-light-on-surface-variant"
+                        data-design-text-token="label-sm"
+                        >ANGGIT.UTOMO · APP/ADMIN</span
+                    >
+                    <span
+                        class="font-mono text-label-sm text-light-on-surface-variant tabular-nums"
+                        data-design-text-token="label-sm"
+                        >DOMAIN: APP/BLOG · REACT-WEB</span
+                    >
+                </footer>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var tabs = document.querySelectorAll(".comment-tab");
+                var rows = document.querySelectorAll(".comment-row");
+                var activeState = "PENDING";
+
+                function filterComments() {
+                    rows.forEach(function (row) {
+                        row.hidden =
+                            row.getAttribute("data-state") !== activeState;
+                    });
+                }
+
+                tabs.forEach(function (tab) {
+                    tab.addEventListener("click", function () {
+                        activeState =
+                            tab.getAttribute("data-state") || "PENDING";
+                        tabs.forEach(function (t) {
+                            t.className =
+                                "comment-tab px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:border-light-primary";
+                        });
+                        tab.className =
+                            "comment-tab px-gutter-sm py-gutter-xs bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm";
+                        filterComments();
+                    });
+                });
+
+                document
+                    .querySelectorAll(".approve-btn")
+                    .forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            var row = btn.closest(".comment-row");
+                            if (row) {
+                                row.setAttribute("data-state", "APPROVED");
+                                filterComments();
+                            }
+                        });
+                    });
+
+                document
+                    .querySelectorAll(".reject-btn")
+                    .forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            var row = btn.closest(".comment-row");
+                            if (row) {
+                                row.setAttribute("data-state", "REJECTED");
+                                filterComments();
+                            }
+                        });
+                    });
+            })();
+        </script>
+    </body>
+</html>
