@@ -76,10 +76,12 @@ function AdminSidebar({ activeItem }) {
                 </nav>
             </div>
             <div className="flex flex-col gap-3 border-t p-4">
-                <Button asChild variant="outline" className="h-auto justify-between rounded-none px-3 py-2.5 font-mono text-xs font-normal">
-                    <a href="/" target="_blank" rel="noreferrer">
-                        View public site <ArrowUpRight aria-hidden="true" />
-                    </a>
+                <Button
+                    render={<a href="/" target="_blank" rel="noreferrer" />}
+                    variant="outline"
+                    className="h-auto justify-between rounded-none px-3 py-2.5 font-mono text-xs font-normal"
+                >
+                    View public site <ArrowUpRight aria-hidden="true" />
                 </Button>
                 <div className="flex justify-between px-1 font-mono text-[10px] text-muted-foreground">
                     <span>APP/ADMIN</span><span>AUTHENTICATED</span>
@@ -110,14 +112,29 @@ function AdminTopBar({ activeItem, breadcrumb }) {
                 </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-                <Button asChild variant="outline" size="icon" className="rounded-none font-mono text-xs sm:hidden" aria-label="Manage Categories">
-                    <Link href="/admin/categories"><Folder aria-hidden="true" /></Link>
+                <Button
+                    render={<Link href="/admin/categories" aria-label="Manage Categories" />}
+                    variant="outline"
+                    size="icon"
+                    className="rounded-none sm:hidden"
+                >
+                    <Folder aria-hidden="true" />
                 </Button>
-                <Button asChild variant="outline" className="hidden rounded-none font-mono text-xs sm:inline-flex">
-                    <Link href="/admin/categories"><Folder data-icon="inline-start" aria-hidden="true" />Manage Categories</Link>
+                <Button
+                    render={<Link href="/admin/categories" />}
+                    variant="outline"
+                    className="hidden rounded-none font-mono text-xs sm:inline-flex"
+                >
+                    <Folder data-icon="inline-start" aria-hidden="true" />
+                    Manage Categories
                 </Button>
-                <Button asChild className="rounded-none font-mono text-xs">
-                    <Link href="/admin/posts/create" aria-label="Create Post"><Plus data-icon="inline-start" aria-hidden="true" /><span className="hidden sm:inline">Create Post</span><span className="sm:hidden">Create</span></Link>
+                <Button
+                    render={<Link href="/admin/posts/create" aria-label="Create Post" />}
+                    className="rounded-none font-mono text-xs"
+                >
+                    <Plus data-icon="inline-start" aria-hidden="true" />
+                    <span className="hidden sm:inline">Create Post</span>
+                    <span className="sm:hidden">Create</span>
                 </Button>
             </div>
         </header>
@@ -151,6 +168,15 @@ export function AdminPageHeader({ title, description, actions }) {
             </div>
             {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
         </section>
+    );
+}
+
+export function AdminPanelHeader({ title, action }) {
+    return (
+        <div className="flex items-center justify-between gap-4 border-b bg-muted px-6 py-4 lg:px-8">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {action && <div className="shrink-0">{action}</div>}
+        </div>
     );
 }
 

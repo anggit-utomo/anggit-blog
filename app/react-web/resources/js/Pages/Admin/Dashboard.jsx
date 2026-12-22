@@ -1,7 +1,13 @@
 import { Head, Link } from "@inertiajs/react";
 import { ArrowRight } from "@phosphor-icons/react";
+import { MarkerLink } from "@/components/blog/marker-link";
 import { Badge } from "@/components/ui/badge";
-import { AdminLayout, AdminMetric, AdminPageHeader } from "@/components/admin/admin-layout";
+import {
+    AdminLayout,
+    AdminMetric,
+    AdminPageHeader,
+    AdminPanelHeader,
+} from "@/components/admin/admin-layout";
 
 function PostStatusBadge({ status }) {
     const isPublished = status?.toLowerCase() === "published";
@@ -43,32 +49,36 @@ export default function Dashboard({
                 <AdminPageHeader
                     title="Dashboard Overview"
                     description="Private management surface for blog posts, categories, scheduled publishing, comments, subscribers, and aggregate views."
-                    actions={<>
-                        <Link href="/admin/posts/create" className="w-fit border-b border-primary pb-1 font-mono text-[11px] text-primary hover:opacity-70">Create Post</Link>
-                        <Link href="/admin/categories" className="w-fit border-b border-primary pb-1 font-mono text-[11px] text-primary hover:opacity-70">Manage Categories</Link>
-                        <Link href="/admin/posts?view=trash" className="w-fit border-b border-primary pb-1 font-mono text-[11px] text-primary hover:opacity-70">Open Trash ({formatCount(trashCount)})</Link>
-                        <a href="#pending-comments" className="w-fit border-b border-primary pb-1 font-mono text-[11px] text-primary hover:opacity-70">Pending Comments · Coming Soon</a>
-                        <a href="#first-party-views" className="w-fit border-b border-primary pb-1 font-mono text-[11px] text-primary hover:opacity-70">First-Party Views · Coming Soon</a>
-                    </>}
+                    actions={
+                        <MarkerLink
+                            href="/admin/posts?view=trash"
+                            className="w-fit font-mono text-[11px] text-primary"
+                        >
+                            Open Trash ({formatCount(trashCount)})
+                        </MarkerLink>
+                    }
                 />
-                <section aria-label="Dashboard metrics" className="border-b">
-                    <div className="grid grid-cols-2 divide-x divide-y lg:grid-cols-4 lg:divide-y-0">
+                <section aria-label="Dashboard metrics" className="border-b p-4 sm:p-6">
+                    <div className="grid grid-cols-2 divide-x divide-y border lg:grid-cols-4 lg:divide-y-0">
                         {metrics.map(([label, value, note]) => (
                             <AdminMetric key={label} label={label} value={value} note={note} />
                         ))}
                     </div>
                 </section>
-                <section className="grid grid-cols-1 divide-y lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-                    <div className="flex flex-col lg:col-span-8">
-                        <div className="flex items-center justify-between border-b bg-muted px-6 py-4 lg:px-8">
-                            <h2 className="text-lg font-semibold">Recently Updated Posts</h2>
-                            <Link
-                                href="/admin/posts"
-                                className="inline-flex items-center gap-1 border-b border-primary pb-1 font-mono text-[11px] text-primary"
-                            >
-                                All Posts <ArrowRight aria-hidden="true" />
-                            </Link>
-                        </div>
+                <section className="grid grid-cols-1 gap-4 p-4 sm:gap-6 sm:p-6 lg:grid-cols-12">
+                    <section className="flex min-w-0 flex-col border lg:col-span-8">
+                        <AdminPanelHeader
+                            title="Recently Updated Posts"
+                            action={
+                                <MarkerLink
+                                    href="/admin/posts"
+                                    icon={ArrowRight}
+                                    className="font-mono text-[11px] text-primary"
+                                >
+                                    All Posts
+                                </MarkerLink>
+                            }
+                        />
                         <div className="hidden grid-cols-12 border-b px-6 py-3 font-mono text-[10px] tracking-wide text-muted-foreground sm:grid lg:px-8">
                             <span className="col-span-6">TITLE &amp; CATEGORIES</span>
                             <span className="col-span-2">STATE</span>
@@ -102,23 +112,23 @@ export default function Dashboard({
                                 No posts yet. Create your first post to get started.
                             </div>
                         )}
-                    </div>
-                    <aside className="divide-y lg:col-span-4">
-                        <section id="pending-comments">
-                            <div className="flex items-center justify-between border-b bg-muted px-6 py-4">
-                                <h2 className="text-base font-semibold">Pending Comments</h2>
-                                <span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>
-                            </div>
+                    </section>
+                    <aside className="flex flex-col gap-4 lg:col-span-4">
+                        <section id="pending-comments" className="border">
+                            <AdminPanelHeader
+                                title="Pending Comments"
+                                action={<span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>}
+                            />
                             <p className="px-6 py-5 text-sm text-muted-foreground">
                                 Comment moderation will be available in a future phase.
                             </p>
                         </section>
-                        <section id="first-party-views" className="p-6">
-                            <div className="mb-4 flex items-center justify-between">
-                                <h2 className="text-base font-semibold">First-Party Views</h2>
-                                <span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>
-                            </div>
-                            <div className="flex flex-col gap-3 text-sm">
+                        <section id="first-party-views" className="border">
+                            <AdminPanelHeader
+                                title="First-Party Views"
+                                action={<span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>}
+                            />
+                            <div className="flex flex-col gap-3 p-6 text-sm">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Last 30 days (aggregate)</span>
                                     <span className="font-mono tabular-nums">{views30d ?? "—"}</span>
