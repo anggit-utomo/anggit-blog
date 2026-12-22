@@ -1,4 +1,4 @@
-import { ArrowUpRight, EnvelopeSimple } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,7 @@ export function SiteFooter() {
                                 href="mailto:anggit@utomo.dev"
                                 className="inline-flex w-fit items-center gap-2 border-b border-primary pb-1 font-mono text-sm text-primary hover:opacity-70"
                             >
-                                <EnvelopeSimple aria-hidden="true" />
+                                <EnvelopeSimpleIcon aria-hidden="true" />
                                 anggit@utomo.dev
                             </a>
                         </section>
@@ -47,7 +47,7 @@ export function SiteFooter() {
                                     className="flex items-center justify-between gap-3 p-5 transition-colors hover:bg-muted sm:p-6"
                                 >
                                     <span className="font-mono text-sm sm:text-base">{label}</span>
-                                    <ArrowUpRight aria-hidden="true" className="text-muted-foreground" />
+                                    <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
                                 </a>
                             ))}
                         </div>

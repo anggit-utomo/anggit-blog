@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { ArticleList } from "@/components/blog/article-row";
 import { SiteLayout } from "@/components/blog/site-layout";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -51,7 +51,7 @@ export default function BlogIndexPage({ posts = [] }) {
                                 <FieldLabel htmlFor="article-search">Search articles</FieldLabel>
                                 <InputGroup>
                                     <InputGroupAddon>
-                                        <MagnifyingGlass aria-hidden="true" />
+                                        <MagnifyingGlassIcon aria-hidden="true" />
                                     </InputGroupAddon>
                                     <InputGroupInput
                                         id="article-search"

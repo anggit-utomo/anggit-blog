@@ -1,4 +1,4 @@
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { ArticleList } from "@/components/blog/article-row";
 import { SiteLayout } from "@/components/blog/site-layout";
 
@@ -49,7 +49,7 @@ export default function IndexPage({ posts = [] }) {
                             className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:opacity-70 sm:text-sm"
                         >
                             All articles
-                            <ArrowRight aria-hidden="true" />
+                            <ArrowRightIcon aria-hidden="true" />
                         </a>
                     </div>
                     {posts.length > 0 ? (

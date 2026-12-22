@@ -1,4 +1,4 @@
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { SiteLayout } from "@/components/blog/site-layout";
 
 export default function BlogShowPage({ post }) {
@@ -11,7 +11,7 @@ export default function BlogShowPage({ post }) {
                             href="/blog"
                             className="inline-flex w-fit items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground"
                         >
-                            <ArrowLeft aria-hidden="true" />
+                            <ArrowLeftIcon aria-hidden="true" />
                             All articles
                         </a>
                         <header className="flex flex-col gap-4 border-b pb-8">
@@ -28,7 +28,7 @@ export default function BlogShowPage({ post }) {
                             </p>
                         </header>
                         <div
-                            className="flex flex-col gap-5 leading-7 text-foreground [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_h2]:mt-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h3]:mt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:bg-muted [&_pre]:p-4 [&_ul]:list-disc"
+                            className="flex flex-col gap-5 font-article text-lg leading-[1.7] text-foreground [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_h2]:mt-5 [&_h2]:font-sans [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h3]:mt-4 [&_h3]:font-sans [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:bg-muted [&_pre]:p-4 [&_ul]:list-disc"
                             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
                         />
                     </div>

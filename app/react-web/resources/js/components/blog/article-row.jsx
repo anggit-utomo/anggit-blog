@@ -1,4 +1,4 @@
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 
 export function ArticleRow({ post, compact = false }) {
     return (
@@ -22,7 +22,7 @@ export function ArticleRow({ post, compact = false }) {
                     className="inline-flex items-center gap-2 border-b border-primary pb-1 font-mono text-xs text-primary transition-opacity hover:opacity-70 sm:text-sm"
                 >
                     Read more
-                    <ArrowRight aria-hidden="true" />
+                    <ArrowRightIcon aria-hidden="true" />
                 </a>
             </footer>
         </article>
