@@ -1,5 +1,7 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { MarkerLink } from "@/components/blog/marker-link";
 import { SiteLayout } from "@/components/blog/site-layout";
+import { WavyRule } from "@/components/blog/wavy-rule";
 
 export default function BlogShowPage({ post }) {
     return (
@@ -7,14 +9,15 @@ export default function BlogShowPage({ post }) {
             <article className="w-full border-b">
                 <div className="mx-4 max-w-5xl border-x bg-white px-4 py-10 md:mx-auto sm:px-6 md:py-16">
                     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                        <a
+                        <MarkerLink
                             href="/blog"
-                            className="inline-flex w-fit items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground"
+                            className="w-fit font-mono text-xs text-muted-foreground"
+                            icon={ArrowLeftIcon}
+                            iconPosition="start"
                         >
-                            <ArrowLeftIcon aria-hidden="true" />
                             All articles
-                        </a>
-                        <header className="flex flex-col gap-4 border-b pb-8">
+                        </MarkerLink>
+                        <header className="flex flex-col gap-4">
                             <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
                                 {post.publishedAt} <span aria-hidden="true">·</span> {post.category}
                                 <span aria-hidden="true"> · </span>
@@ -27,6 +30,7 @@ export default function BlogShowPage({ post }) {
                                 {post.summary}
                             </p>
                         </header>
+                        <WavyRule className="h-2 w-full text-marker-highlight" />
                         <div
                             className="flex flex-col gap-5 font-article text-lg leading-[1.7] text-foreground [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_h2]:mt-5 [&_h2]:font-sans [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h3]:mt-4 [&_h3]:font-sans [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:bg-muted [&_pre]:p-4 [&_ul]:list-disc"
                             dangerouslySetInnerHTML={{ __html: post.contentHtml }}

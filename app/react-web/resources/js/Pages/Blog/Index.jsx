@@ -5,11 +5,10 @@ import { SiteLayout } from "@/components/blog/site-layout";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export default function BlogIndexPage({ posts = [] }) {
     const [query, setQuery] = useState("");
-    const [category, setCategory] = useState("ALL");
+    const [selectedCategories, setSelectedCategories] = useState([]);
     const categories = useMemo(
         () => [...new Set(posts.map((post) => post.category).filter(Boolean))].sort(),
         [posts],
@@ -18,7 +17,8 @@ export default function BlogIndexPage({ posts = [] }) {
         const normalizedQuery = query.trim().toLocaleLowerCase();
 
         return posts.filter((post) => {
-            const matchesCategory = category === "ALL" || post.category === category;
+            const matchesCategory =
+                selectedCategories.length === 0 || selectedCategories.includes(post.category);
             const matchesQuery =
                 normalizedQuery === "" ||
                 `${post.title} ${post.category} ${post.summary}`
@@ -27,7 +27,15 @@ export default function BlogIndexPage({ posts = [] }) {
 
             return matchesCategory && matchesQuery;
         });
-    }, [category, posts, query]);
+    }, [posts, query, selectedCategories]);
+
+    function toggleCategory(topic) {
+        setSelectedCategories((current) =>
+            current.includes(topic)
+                ? current.filter((category) => category !== topic)
+                : [...current, topic],
+        );
+    }
 
     return (
         <SiteLayout active="Blog">
@@ -62,22 +70,47 @@ export default function BlogIndexPage({ posts = [] }) {
                                     />
                                 </InputGroup>
                             </Field>
-                            <ToggleGroup
-                                type="single"
-                                value={category}
-                                onValueChange={(value) => value && setCategory(value)}
+                            <div
+                                role="group"
                                 aria-label="Filter by topic"
-                                className="flex-wrap"
+                                className="flex flex-wrap items-center gap-2"
                             >
-                                <ToggleGroupItem value="ALL" aria-label="All topics">
-                                    All
-                                </ToggleGroupItem>
+                                <button
+                                    type="button"
+                                    aria-pressed={selectedCategories.length === 0}
+                                    onClick={() => setSelectedCategories([])}
+                                    className="group inline-flex min-h-9 items-center px-2 font-sans text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                >
+                                    <span
+                                        className={`relative isolate inline-block before:pointer-events-none before:absolute before:inset-x-[-3px] before:bottom-0 before:z-0 before:h-[0.8em] before:origin-left before:rotate-[-1.5deg] before:bg-marker-highlight before:transition-transform before:duration-200 group-hover:before:scale-x-100 group-focus-visible:before:scale-x-100 ${
+                                            selectedCategories.length === 0
+                                                ? "before:scale-x-100"
+                                                : "before:scale-x-0"
+                                        }`}
+                                    >
+                                        <span className="relative z-10">All</span>
+                                    </span>
+                                </button>
                                 {categories.map((topic) => (
-                                    <ToggleGroupItem key={topic} value={topic}>
-                                        {topic}
-                                    </ToggleGroupItem>
+                                    <button
+                                        type="button"
+                                        key={topic}
+                                        aria-pressed={selectedCategories.includes(topic)}
+                                        onClick={() => toggleCategory(topic)}
+                                        className="group inline-flex min-h-9 items-center px-2 font-sans text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                    >
+                                        <span
+                                            className={`relative isolate inline-block before:pointer-events-none before:absolute before:inset-x-[-3px] before:bottom-0 before:z-0 before:h-[0.8em] before:origin-left before:rotate-[-1.5deg] before:bg-marker-highlight before:transition-transform before:duration-200 group-hover:before:scale-x-100 group-focus-visible:before:scale-x-100 ${
+                                                selectedCategories.includes(topic)
+                                                    ? "before:scale-x-100"
+                                                    : "before:scale-x-0"
+                                            }`}
+                                        >
+                                            <span className="relative z-10">{topic}</span>
+                                        </span>
+                                    </button>
                                 ))}
-                            </ToggleGroup>
+                            </div>
                         </div>
                     </div>
                 </div>

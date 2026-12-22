@@ -1,4 +1,5 @@
 import { ArrowUpRightIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { MarkerLink } from "@/components/blog/marker-link";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -29,26 +30,30 @@ export function SiteFooter() {
                                     architecture work.
                                 </p>
                             </div>
-                            <a
+                            <MarkerLink
                                 href="mailto:anggit@utomo.dev"
-                                className="inline-flex w-fit items-center gap-2 border-b border-primary pb-1 font-mono text-sm text-primary hover:opacity-70"
+                                markerStyle="wave"
+                                className="w-fit font-mono text-sm text-primary"
+                                icon={EnvelopeSimpleIcon}
+                                iconPosition="start"
                             >
-                                <EnvelopeSimpleIcon aria-hidden="true" />
                                 anggit@utomo.dev
-                            </a>
+                            </MarkerLink>
                         </section>
                         <div className="grid grid-cols-2 divide-x divide-y md:col-span-7">
                             {socials.map(([label, href]) => (
-                                <a
+                                <MarkerLink
                                     key={label}
                                     href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-between gap-3 bg-white p-5 transition-opacity hover:opacity-70 sm:p-6"
+                                    markerStyle="highlight"
+                                    className="w-full justify-between gap-3 bg-white p-5 font-mono text-sm transition-colors hover:bg-muted sm:p-6 sm:text-base"
+                                    icon={ArrowUpRightIcon}
+                                    iconClassName="text-muted-foreground transition-transform duration-200 ease-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
                                 >
-                                    <span className="font-mono text-sm sm:text-base">{label}</span>
-                                    <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
-                                </a>
+                                    {label}
+                                </MarkerLink>
                             ))}
                         </div>
                     </div>

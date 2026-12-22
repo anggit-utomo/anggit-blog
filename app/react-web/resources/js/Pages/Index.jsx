@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { ArticleList } from "@/components/blog/article-row";
+import { MarkerLink } from "@/components/blog/marker-link";
 import { SiteLayout } from "@/components/blog/site-layout";
 
 const facts = [
@@ -44,13 +45,13 @@ export default function IndexPage({ posts = [] }) {
                         <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             Latest Articles
                         </h2>
-                        <a
+                        <MarkerLink
                             href="/blog"
-                            className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:opacity-70 sm:text-sm"
+                            className="font-mono text-xs text-primary sm:text-sm"
+                            icon={ArrowRightIcon}
                         >
                             All articles
-                            <ArrowRightIcon aria-hidden="true" />
-                        </a>
+                        </MarkerLink>
                     </div>
                     {posts.length > 0 ? (
                         <ArticleList posts={posts} compact />
