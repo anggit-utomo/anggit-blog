@@ -113,7 +113,16 @@ function MarkdownPreview({ content }) {
     );
 }
 
+function toLocalDateTimeInput(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
+}
+
 export default function PostEditor({ post = null, errors = {}, values = {}, categories = [] }) {
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     const initial = {
         title: values.title ?? post?.title ?? "",
         slug: values.slug ?? post?.slug ?? "",
@@ -122,7 +131,8 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
         category: values.category ?? post?.category ?? "",
         categories: values.categories ?? post?.categories ?? (post?.category ? [post.category] : []),
         status: values.status ?? post?.status ?? "DRAFT",
-        scheduleAt: values.scheduleAt ?? post?.scheduleAt ?? "",
+        scheduleAt: toLocalDateTimeInput(values.scheduleAt ?? post?.scheduleAt ?? ""),
+        scheduleTimezone: values.scheduleTimezone ?? browserTimezone,
     };
     const { data, setData, post: submitPost, processing } = useForm(initial);
     const [postId, setPostId] = useState(post?.id ?? null);
@@ -296,7 +306,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                 </label>
                                 {data.status === "SCHEDULED" && (
                                     <label className="flex flex-col gap-2 text-sm font-medium">
-                                        Publish at ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+                                        Publish at ({data.scheduleTimezone})
                                         <Input
                                             type="datetime-local"
                                             value={data.scheduleAt}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Blog\Controller;
 
 use App\Blog\Service\PostService;
-use App\Blog\Service\CommentManagementService;
+use App\Blog\Service\CommentManagementServiceInterface;
 use Marko\RateLimiter\Attributes\RateLimit;
 use Marko\RateLimiter\Middleware\RateLimitMiddleware;
 use Marko\Inertia\Inertia;
@@ -21,7 +21,7 @@ final readonly class BlogController
     public function __construct(
         private Inertia $inertia,
         private PostService $posts,
-        private CommentManagementService $comments,
+        private CommentManagementServiceInterface $comments,
     ) {}
 
     #[Get('/blog', name: 'blog.index')]
@@ -50,7 +50,7 @@ final readonly class BlogController
 
     #[Post('/blog/{slug}/comments', name: 'blog.comments.store')]
     #[Middleware(RateLimitMiddleware::class)]
-    #[RateLimit(maxAttempts: 5, decaySeconds: 3600, name: 'public-comments')]
+    #[RateLimit(maxAttempts: 5, decaySeconds: 3600, name: 'public-comments-v2')]
     public function storeComment(Request $request, string $slug): Response
     {
         $post = $this->posts->publishedBySlug($slug);

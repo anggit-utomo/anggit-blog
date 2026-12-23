@@ -118,7 +118,7 @@ final readonly class PostManagementService
             'categories' => $this->categoryNames($post, true),
             'status' => $post->draftStatus ?? $this->statusOf($post),
             'scheduleAt' => $this->statusOf($post) === 'SCHEDULED'
-                ? $post->publishedAt?->format('Y-m-d\TH:i') ?? ''
+                ? $post->publishedAt?->format(DATE_ATOM) ?? ''
                 : '',
             'isPublished' => $post->publishedAt !== null,
         ];
@@ -198,7 +198,10 @@ final readonly class PostManagementService
             'PUBLISHED' => $post->publishedAt !== null && $post->publishedAt <= new DateTimeImmutable()
                 ? $post->publishedAt
                 : new DateTimeImmutable(),
-            'SCHEDULED' => new DateTimeImmutable($values['scheduleAt']),
+            'SCHEDULED' => new DateTimeImmutable(
+                $values['scheduleAt'],
+                new \DateTimeZone($values['scheduleTimezone']),
+            ),
             default => null,
         };
         $this->clearDraft($post);
@@ -240,11 +243,12 @@ final readonly class PostManagementService
             ))),
             'status' => strtoupper($input['status']),
             'scheduleAt' => trim((string) ($input['scheduleAt'] ?? '')),
+            'scheduleTimezone' => trim((string) ($input['scheduleTimezone'] ?? date_default_timezone_get())),
         ];
     }
 
     /**
-     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt: string} $values
+     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt: string, scheduleTimezone: string} $values
      * @return array<string, string>
      */
     private function validate(array $values, ?int $id, Post $post): array
@@ -270,12 +274,13 @@ final readonly class PostManagementService
         }
         if ($values['status'] === 'SCHEDULED') {
             try {
-                $scheduledAt = new DateTimeImmutable($values['scheduleAt']);
+                $timezone = new \DateTimeZone($values['scheduleTimezone']);
+                $scheduledAt = new DateTimeImmutable($values['scheduleAt'], $timezone);
                 if ($values['scheduleAt'] === '' || $scheduledAt <= new DateTimeImmutable()) {
                     $errors['scheduleAt'] = 'Choose a date and time in the future.';
                 }
             } catch (\Throwable) {
-                $errors['scheduleAt'] = 'Choose a valid date and time.';
+                $errors['scheduleAt'] = 'Choose a valid date, time, and timezone.';
             }
         }
         if ($post->publishedAt !== null && $post->slug !== $values['slug']) {

@@ -3,16 +3,31 @@
 declare(strict_types=1);
 
 use App\Blog\Service\PostService;
+use App\Blog\Entity\Comment;
+use App\Blog\Entity\Post;
+use App\Blog\Repository\CommentRepositoryInterface;
+use App\Blog\Repository\PostRepository;
+use App\Blog\Service\CommentManagementService;
+use App\Blog\Service\CommentManagementServiceInterface;
+use DateTimeImmutable;
+use Marko\Database\Entity\Entity;
+use Marko\Database\Entity\EntityCollection;
 use Marko\Core\Container\ContainerInterface;
 use Marko\Testing\Http\TestClient;
 use Marko\Testing\TestApplication;
 
-function blogClientWithPostService(PostService $posts): TestClient
+function blogClientWithPostService(
+    PostService $posts,
+    ?CommentManagementServiceInterface $comments = null,
+): TestClient
 {
     $application = TestApplication::boot(
         dirname(__DIR__),
-        static function (ContainerInterface $container) use ($posts): void {
+        static function (ContainerInterface $container) use ($posts, $comments): void {
             $container->instance(PostService::class, $posts);
+            if ($comments !== null) {
+                $container->instance(CommentManagementServiceInterface::class, $comments);
+            }
         },
     );
 
@@ -28,6 +43,100 @@ it('renders the home page with the latest published posts', function (): void {
         ->assertOk()
         ->assertJsonPath('component', 'Index')
         ->assertJsonPath('props.posts', []);
+});
+
+it('saves a comment as pending and displays it publicly only after approval', function (): void {
+    $post = new Post();
+    $post->id = 91;
+    $post->title = 'A real article';
+    $post->slug = 'a-real-article';
+    $post->content = 'Body';
+    $post->category = 'PHP';
+    $post->summary = 'Summary';
+    $post->readTimeMinutes = 1;
+    $post->publishedAt = new DateTimeImmutable('-1 day');
+    $post->updatedAt = new DateTimeImmutable('-1 day');
+
+    $postRepository = new class($post) extends PostRepository {
+        public function __construct(private Post $post) {}
+
+        public function find(int|string $id): ?Entity
+        {
+            return $this->post->id === (int) $id ? $this->post : null;
+        }
+    };
+    $commentRepository = new class implements CommentRepositoryInterface {
+        /** @var list<Comment> */
+        private array $items = [];
+
+        public function find(int|string $id): ?Entity
+        {
+            foreach ($this->items as $comment) {
+                if ($comment->id === (int) $id) {
+                    return $comment;
+                }
+            }
+
+            return null;
+        }
+
+        public function findAll(): EntityCollection
+        {
+            return new EntityCollection($this->items);
+        }
+
+        public function save(Entity $entity): void
+        {
+            if (!$entity instanceof Comment) {
+                return;
+            }
+            if ($entity->id === null) {
+                $entity->id = count($this->items) + 1;
+                $this->items[] = $entity;
+                return;
+            }
+            foreach ($this->items as $index => $item) {
+                if ($item->id === $entity->id) {
+                    $this->items[$index] = $entity;
+                }
+            }
+        }
+    };
+    $comments = new CommentManagementService($commentRepository, $postRepository);
+    $posts = $this->createMock(PostService::class);
+    $posts->expects($this->exactly(3))
+        ->method('publishedBySlug')
+        ->with('a-real-article')
+        ->willReturn([
+        'id' => 91,
+        'title' => 'A real article',
+        'slug' => 'a-real-article',
+        'category' => 'PHP',
+        'categories' => ['PHP'],
+        'summary' => 'Summary',
+        'readTimeMinutes' => 1,
+        'publishedAt' => '2026-12-22',
+        'contentHtml' => '<p>Body</p>',
+    ]);
+    $client = blogClientWithPostService($posts, $comments)
+        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.91']);
+
+    $client->post('/blog/a-real-article/comments', [
+        'nickname' => 'Reader',
+        'content' => 'A useful comment.',
+        'website' => '',
+    ])->assertRedirect('/blog/a-real-article?comment=submitted');
+
+    expect($comments->allComments('PENDING'))->toHaveCount(1)
+        ->and($comments->forPost(91))->toBe([]);
+    $client->get('/blog/a-real-article')
+        ->assertOk()
+        ->assertJsonPath('props.comments', []);
+
+    expect($comments->moderate(1, 'APPROVED'))->toBeTrue();
+    $client->get('/blog/a-real-article')
+        ->assertOk()
+        ->assertJsonPath('props.comments.0.content', 'A useful comment.');
 });
 
 it('renders the public article index with published posts', function (): void {
@@ -100,6 +209,7 @@ it('accepts an account-free comment submission through the rate-limited route', 
     ]);
 
     blogClientWithPostService($posts)
+        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.92'])
         ->post('/blog/a-real-article/comments', [
             'nickname' => 'Reader',
             'content' => 'Looking forward to more.',

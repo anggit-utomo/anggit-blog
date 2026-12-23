@@ -6,7 +6,7 @@ namespace App\Admin\Controller;
 
 use App\Blog\Service\PostManagementService;
 use App\Blog\Service\CategoryManagementService;
-use App\Blog\Service\CommentManagementService;
+use App\Blog\Service\CommentManagementServiceInterface;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -24,7 +24,7 @@ final readonly class AdminController
         private AdminGuardResolver $adminGuard,
         private PostManagementService $posts,
         private CategoryManagementService $categories,
-        private CommentManagementService $comments,
+        private CommentManagementServiceInterface $comments,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -297,7 +297,7 @@ final readonly class AdminController
 
     /**
      * @param array<string, mixed> $input
-     * @return array{title: string, slug: string, summary: string, content: string, category: string, status: string, scheduleAt: string}
+     * @return array{title: string, slug: string, summary: string, content: string, category: string, status: string, scheduleAt: string, scheduleTimezone: string}
      */
     private function postInput(array $input): array
     {
@@ -309,6 +309,7 @@ final readonly class AdminController
             'category' => (string) ($input['category'] ?? ''),
             'status' => (string) ($input['status'] ?? 'DRAFT'),
             'scheduleAt' => (string) ($input['scheduleAt'] ?? ''),
+            'scheduleTimezone' => (string) ($input['scheduleTimezone'] ?? ''),
             'categories' => is_array($input['categories'] ?? null)
                 ? array_values(array_filter($input['categories'], 'is_string'))
                 : (isset($input['category']) && is_string($input['category']) && $input['category'] !== ''

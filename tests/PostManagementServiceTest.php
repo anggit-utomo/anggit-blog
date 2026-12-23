@@ -348,7 +348,8 @@ it('schedules a post for a future time and rejects past schedule times', functio
         'category' => '',
         'categories' => [],
         'status' => 'SCHEDULED',
-        'scheduleAt' => (new DateTimeImmutable('+1 day'))->format('Y-m-d\TH:i'),
+        'scheduleAt' => '2099-01-01T12:00',
+        'scheduleTimezone' => 'America/New_York',
     ];
 
     $saved = $service->savePost(null, $input);
@@ -356,6 +357,6 @@ it('schedules a post for a future time and rejects past schedule times', functio
 
     expect($saved['errors'])->toBe([])
         ->and($saved['post']['status'])->toBe('SCHEDULED')
-        ->and($service->allPosts()[0]['publishedAt'])->toBe(str_replace('T', ' ', $input['scheduleAt']))
+        ->and($service->postForEditor(1)['scheduleAt'])->toBe('2099-01-01T12:00:00-05:00')
         ->and($invalid['errors'])->toHaveKey('scheduleAt');
 });

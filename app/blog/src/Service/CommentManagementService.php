@@ -10,7 +10,7 @@ use App\Blog\Repository\CommentRepositoryInterface;
 use App\Blog\Repository\PostRepository;
 use DateTimeImmutable;
 
-final readonly class CommentManagementService
+final readonly class CommentManagementService implements CommentManagementServiceInterface
 {
     public function __construct(
         private CommentRepositoryInterface $comments,

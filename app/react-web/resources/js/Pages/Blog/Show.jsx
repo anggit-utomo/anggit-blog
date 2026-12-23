@@ -54,7 +54,9 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
                         <form onSubmit={submitComment} className="mt-8 grid gap-4 border p-4 sm:p-6">
                             <h3 className="font-semibold">Leave a comment</h3>
                             {commentResult === "submitted" && (
-                                <p role="status" className="text-sm">Thanks — your comment is awaiting moderation.</p>
+                                <p role="status" className="text-sm">
+                                    Your comment was saved and will appear after it is approved by a moderator.
+                                </p>
                             )}
                             {commentResult === "invalid" && (
                                 <p role="alert" className="text-sm text-destructive">Please check your nickname and comment, then try again.</p>
