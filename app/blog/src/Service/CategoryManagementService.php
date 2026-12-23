@@ -169,6 +169,22 @@ final readonly class CategoryManagementService
         return ['error' => null];
     }
 
+    /**
+     * @return array{error: string|null}
+     */
+    public function unarchiveCategory(int $id): array
+    {
+        $category = $this->categories->find($id);
+        if (!$category instanceof Category || $category->status !== 'ARCHIVED') {
+            return ['error' => 'Archived category not found.'];
+        }
+
+        $category->status = 'ACTIVE';
+        $this->categories->save($category);
+
+        return ['error' => null];
+    }
+
     private function importLegacyCategories(): void
     {
         foreach ($this->posts->findAll() as $post) {

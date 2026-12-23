@@ -1,7 +1,10 @@
 import { Head, Link, router } from "@inertiajs/react";
+import { useState } from "react";
 import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MarkerFilterGroup } from "@/components/blog/marker-filter-group";
+import { toast } from "@/components/ui/toast";
 
 const states = [
     { value: "PENDING", label: "Pending" },
@@ -10,6 +13,7 @@ const states = [
 ];
 
 export default function Comments({ comments = [], status = "PENDING", counts = {} }) {
+    const [action, setAction] = useState(null);
     const filters = states.map((item) => ({
         ...item,
         label: `${item.label} (${counts[item.value] ?? 0})`,
@@ -51,12 +55,12 @@ export default function Comments({ comments = [], status = "PENDING", counts = {
                             </div>
                             <div className="flex shrink-0 gap-2">
                                 {comment.status !== "APPROVED" && (
-                                    <Button type="button" size="sm" className="rounded-none font-mono text-xs" onClick={() => router.post(`/admin/comments/${comment.id}/approve`)}>
+                                    <Button type="button" size="sm" className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "APPROVED" })}>
                                         Approve
                                     </Button>
                                 )}
                                 {comment.status !== "REJECTED" && (
-                                    <Button type="button" size="sm" variant="outline" className="rounded-none font-mono text-xs" onClick={() => router.post(`/admin/comments/${comment.id}/reject`)}>
+                                    <Button type="button" size="sm" variant="outline" className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "REJECTED" })}>
                                         Reject
                                     </Button>
                                 )}
@@ -66,6 +70,24 @@ export default function Comments({ comments = [], status = "PENDING", counts = {
                         <p className="p-8 text-center text-sm text-muted-foreground">No {status.toLowerCase()} comments.</p>
                     )}
                 </section>
+                <ConfirmDialog
+                    open={action !== null}
+                    onOpenChange={(open) => { if (!open) setAction(null); }}
+                    title={`${action?.status === "APPROVED" ? "Approve" : "Reject"} this comment?`}
+                    description={`Comment by ${action?.comment.nickname ?? "reader"} on “${action?.comment.postTitle ?? "post"}”.`}
+                    confirmLabel={action?.status === "APPROVED" ? "Approve" : "Reject"}
+                    destructive={action?.status === "REJECTED"}
+                    onConfirm={() => {
+                        const endpoint = action.status === "APPROVED" ? "approve" : "reject";
+                        router.post(`/admin/comments/${action.comment.id}/${endpoint}`, {}, {
+                            onSuccess: () => toast.add({
+                                type: "success",
+                                title: action.status === "APPROVED" ? "Comment approved" : "Comment rejected",
+                            }),
+                            onError: () => toast.add({ type: "error", title: "Could not moderate comment" }),
+                        });
+                    }}
+                />
             </AdminLayout>
         </>
     );

@@ -1,18 +1,41 @@
+import { useState } from "react";
 import { useForm } from "@inertiajs/react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 import { SiteLayout } from "@/components/blog/site-layout";
 import { WavyRule } from "@/components/blog/wavy-rule";
 import { BackTextLink } from "@/components/navigation/back-text-link";
 
 export default function BlogShowPage({ post, comments = [], commentResult = "" }) {
     const form = useForm({ nickname: "", content: "", website: "" });
+    const [confirmOpen, setConfirmOpen] = useState(false);
     const submitComment = (event) => {
         event.preventDefault();
+        setConfirmOpen(true);
+    };
+    const confirmSubmit = () => {
         form.post(`/blog/${encodeURIComponent(post.slug)}/comments`, {
             preserveScroll: true,
-            onSuccess: () => form.reset("nickname", "content", "website"),
+            onSuccess: (page) => {
+                if (page.props.commentResult !== "submitted") {
+                    toast.add({
+                        type: "error",
+                        title: "Comment not submitted",
+                        description: "Check the fields and try again.",
+                    });
+                    return;
+                }
+                form.reset("nickname", "content", "website");
+                toast.add({
+                    type: "success",
+                    title: "Comment submitted",
+                    description: "It will appear after moderator approval.",
+                });
+            },
+            onError: () => toast.add({ type: "error", title: "Could not submit comment" }),
         });
     };
 
@@ -78,6 +101,15 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
                                 {form.processing ? "Submitting…" : "Submit comment"}
                             </Button>
                         </form>
+                        <ConfirmDialog
+                            open={confirmOpen}
+                            onOpenChange={setConfirmOpen}
+                            title="Submit this comment?"
+                            description="Your comment will be sent for moderation and will appear publicly only after approval."
+                            confirmLabel="Submit comment"
+                            onConfirm={confirmSubmit}
+                            disabled={form.processing}
+                        />
                     </section>
                 </div>
             </article>

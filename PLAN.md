@@ -92,7 +92,8 @@ reader-engagement, subscription, analytics, sharing, and audio features.
 ### Scheduled publishing
 
 - Let an admin schedule a post for a future date and time. The scheduled time
-  uses the application/PHP configured timezone and is stored in `published_at`.
+  uses the timezone shown in the editor (the browser's IANA timezone), is
+  converted to an absolute time, and is stored in `published_at`.
 - Keep scheduled posts hidden from public pages, feeds, and article routes until
   their scheduled time.
 - Publish automatically at the scheduled time by including the post in public
@@ -113,6 +114,8 @@ reader-engagement, subscription, analytics, sharing, and audio features.
 - Use parameterized database queries for SQL injection protection and safely
   escape or sanitize output to prevent script injection.
 - Follow `docs/admin/comment.html` for the moderation layout.
+
+Implementation details and verification: [Phase 2 recap](PHASE_2_RECAP.md).
 
 ## Phase 3 — Subscriptions and Analytics
 

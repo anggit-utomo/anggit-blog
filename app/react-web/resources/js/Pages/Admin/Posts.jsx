@@ -1,5 +1,5 @@
-import { Head, router } from "@inertiajs/react";
-import { useEffect, useMemo, useState } from "react";
+import { Head } from "@inertiajs/react";
+import { useMemo, useState } from "react";
 import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,31 +14,18 @@ const filters = [
     { value: "trash", label: "Trash" },
 ];
 
-export default function Posts({ posts = [], categories = [], view = "all" }) {
+export default function Posts({ posts = [], trashedPosts = [], categories = [], view = "all" }) {
     const [filter, setFilter] = useState(view === "trash" ? "trash" : "all");
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("all");
 
     const categoryNames = useMemo(() => categories.map((item) => item.name), [categories]);
-    useEffect(() => setFilter(view === "trash" ? "trash" : "all"), [view]);
-    const changeFilter = (values) => {
-        const nextFilter = values.at(-1) ?? "all";
-        if (nextFilter === "trash") {
-            router.get("/admin/posts", { view: "trash" }, { preserveState: true, preserveScroll: true });
-        } else if (view === "trash") {
-            router.get("/admin/posts", {}, {
-                preserveState: true,
-                preserveScroll: true,
-                onSuccess: () => setFilter(nextFilter),
-            });
-            return;
-        }
-        setFilter(nextFilter);
-    };
+    const changeFilter = (values) => setFilter(values.at(-1) ?? "all");
     const visiblePosts = useMemo(() => {
         const query = search.trim().toLowerCase();
+        const sourcePosts = filter === "trash" ? trashedPosts : posts;
 
-        return posts.filter((post) => {
+        return sourcePosts.filter((post) => {
             const statusMatches = filter === "all" || filter === "trash"
                 || (filter === "published" && post.status === "PUBLISHED")
                 || (filter === "draft" && post.status === "DRAFT")
@@ -50,7 +37,7 @@ export default function Posts({ posts = [], categories = [], view = "all" }) {
 
             return statusMatches && searchMatches && categoryMatches;
         });
-    }, [category, filter, posts, search]);
+    }, [category, filter, posts, search, trashedPosts]);
 
     return (
         <>
@@ -93,7 +80,7 @@ export default function Posts({ posts = [], categories = [], view = "all" }) {
                     <AdminPostTable
                         posts={visiblePosts}
                         emptyMessage={filter === "trash"
-                            ? (posts.length ? "No posts match these filters." : "Trash is empty.")
+                            ? (trashedPosts.length ? "No posts match these filters." : "Trash is empty.")
                             : (posts.length
                                 ? "No posts match these filters."
                                 : "No posts yet. Create your first post to get started.")}

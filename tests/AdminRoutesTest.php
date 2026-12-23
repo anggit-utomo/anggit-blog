@@ -58,6 +58,10 @@ it('protects category management and trash actions from unauthenticated visitors
         ->assertRedirect('/admin/login');
 
     adminClient()
+        ->post('/admin/categories/1/unarchive')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
         ->post('/admin/posts/1/trash')
         ->assertRedirect('/admin/login');
 

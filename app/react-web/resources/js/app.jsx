@@ -1,5 +1,6 @@
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
+import { Toaster } from "@/components/ui/toast";
 import '../css/app.css'
 
 createInertiaApp({
@@ -8,6 +9,10 @@ createInertiaApp({
         return pages[`./Pages/${name}.jsx`];
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <Toaster>
+                <App {...props} />
+            </Toaster>,
+        );
     },
 });

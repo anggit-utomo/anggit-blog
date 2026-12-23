@@ -6,8 +6,10 @@ import { AdminStatusLabel } from "@/components/admin/admin-status-label";
 import { BackTextLink } from "@/components/navigation/back-text-link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 const toolbarItems = [
     ["H2", "## Heading"],
@@ -138,6 +140,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
     const [postId, setPostId] = useState(post?.id ?? null);
     const [slugTouched, setSlugTouched] = useState(Boolean(post));
     const [mode, setMode] = useState("markdown");
+    const [confirmPublishOpen, setConfirmPublishOpen] = useState(false);
     const [autosaveState, setAutosaveState] = useState("saved");
     const contentRef = useRef(null);
     const lastSavedData = useRef(JSON.stringify(initial));
@@ -194,9 +197,23 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
         return () => window.clearTimeout(timeout);
     }, [data, postId]);
 
+    const save = () => {
+        submitPost(postId !== null ? `/admin/posts/${postId}` : "/admin/posts", {
+            onSuccess: () => toast.add({
+                type: "success",
+                title: data.status === "PUBLISHED" ? "Post published"
+                    : data.status === "SCHEDULED" ? "Post scheduled" : "Post saved",
+            }),
+            onError: () => toast.add({ type: "error", title: "Could not save post" }),
+        });
+    };
     const submit = (event) => {
         event.preventDefault();
-        submitPost(postId !== null ? `/admin/posts/${postId}` : "/admin/posts");
+        if (data.status === "PUBLISHED" || data.status === "SCHEDULED") {
+            setConfirmPublishOpen(true);
+            return;
+        }
+        save();
     };
 
     const insertMarkdown = (snippet) => {
@@ -355,6 +372,17 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                         </aside>
                     </div>
                 </form>
+                <ConfirmDialog
+                    open={confirmPublishOpen}
+                    onOpenChange={setConfirmPublishOpen}
+                    title={data.status === "PUBLISHED" ? "Publish this post?" : "Schedule this post?"}
+                    description={data.status === "PUBLISHED"
+                        ? "This post will be visible on the public site as soon as it is saved."
+                        : `This post will become public at ${data.scheduleAt} (${data.scheduleTimezone}).`}
+                    confirmLabel={data.status === "PUBLISHED" ? "Publish post" : "Schedule post"}
+                    onConfirm={save}
+                    disabled={processing}
+                />
             </AdminLayout>
         </>
     );

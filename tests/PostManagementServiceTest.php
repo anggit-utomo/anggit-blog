@@ -201,7 +201,9 @@ it('archives a category and reassigns posts to remaining categories or Uncategor
         ->and($kubernetes->category)->toBe('PHP')
         ->and($onlyKubernetes->categoriesJson)->toBe('["Uncategorized"]')
         ->and($onlyKubernetes->category)->toBe('Uncategorized')
-        ->and($categoryRepository->find(1)->status)->toBe('ARCHIVED');
+        ->and($categoryRepository->find(1)->status)->toBe('ARCHIVED')
+        ->and($service->unarchiveCategory(1))->toBe(['error' => null])
+        ->and($categoryRepository->find(1)->status)->toBe('ACTIVE');
 });
 
 it('moves posts into Trash and restores them without deleting the record', function (): void {

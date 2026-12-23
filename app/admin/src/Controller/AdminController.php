@@ -89,6 +89,7 @@ final readonly class AdminController
             $this->categories->allCategories(),
             static fn (array $category): bool => $category['status'] === 'ACTIVE',
         );
+        $pendingComments = $this->comments->allComments('PENDING');
 
         return $this->inertia->render($request, 'Admin/Dashboard', [
             'stats' => [
@@ -106,6 +107,8 @@ final readonly class AdminController
             'categoriesCount' => count($activeCategories),
             'trashCount' => count($this->posts->trashedPosts()),
             'recentPosts' => array_slice($posts, 0, 5),
+            'pendingComments' => count($pendingComments),
+            'recentPendingComments' => array_slice($pendingComments, 0, 5),
         ]);
     }
 
@@ -114,7 +117,8 @@ final readonly class AdminController
     public function posts(Request $request): Response
     {
         return $this->inertia->render($request, 'Admin/Posts', [
-            'posts' => $request->input('view') === 'trash' ? $this->posts->trashedPosts() : $this->posts->allPosts(),
+            'posts' => $this->posts->allPosts(),
+            'trashedPosts' => $this->posts->trashedPosts(),
             'view' => $request->input('view', 'all'),
             'categories' => $this->categories->activeCategories(),
         ]);
@@ -208,7 +212,22 @@ final readonly class AdminController
     #[Middleware(AdminAuthMiddleware::class)]
     public function archiveCategory(Request $request, int $id): Response
     {
-        $this->categories->archiveCategory($id);
+        $result = $this->categories->archiveCategory($id);
+        if ($result['error'] !== null) {
+            return Response::redirect('/admin/categories?error=' . rawurlencode($result['error']));
+        }
+
+        return Response::redirect('/admin/categories');
+    }
+
+    #[Post('/admin/categories/{id}/unarchive', name: 'admin.categories.unarchive')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function unarchiveCategory(Request $request, int $id): Response
+    {
+        $result = $this->categories->unarchiveCategory($id);
+        if ($result['error'] !== null) {
+            return Response::redirect('/admin/categories?error=' . rawurlencode($result['error']));
+        }
 
         return Response::redirect('/admin/categories');
     }

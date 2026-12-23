@@ -1,4 +1,4 @@
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { AdminActionLink } from "@/components/admin/admin-action-link";
 import { AdminPostTable } from "@/components/admin/admin-post-table";
@@ -16,6 +16,7 @@ export default function Dashboard({
     categoriesCount = null,
     trashCount = null,
     pendingComments = null,
+    recentPendingComments = [],
     views30d = null,
 }) {
     const formatCount = (value) => value ?? "—";
@@ -75,11 +76,34 @@ export default function Dashboard({
                         <section id="pending-comments" className="border">
                             <AdminPanelHeader
                                 title="Pending Comments"
-                                action={<span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>}
+                                action={
+                                    <MarkerLink
+                                        href="/admin/comments?status=PENDING"
+                                        className="font-mono text-xs text-primary"
+                                    >
+                                        Review {formatCount(pendingComments)}
+                                    </MarkerLink>
+                                }
                             />
-                            <p className="px-6 py-5 text-sm text-muted-foreground">
-                                Comment moderation will be available in a future phase.
-                            </p>
+                            {recentPendingComments.length ? (
+                                <div className="divide-y">
+                                    {recentPendingComments.map((comment) => (
+                                        <Link
+                                            key={comment.id}
+                                            href="/admin/comments?status=PENDING"
+                                            className="block px-6 py-4 hover:bg-muted/50"
+                                        >
+                                            <p className="font-mono text-xs font-medium">{comment.nickname}</p>
+                                            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{comment.content}</p>
+                                            <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                                                On: {comment.postTitle} · {comment.createdAt}
+                                            </p>
+                                        </Link>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="px-6 py-5 text-sm text-muted-foreground">No comments are waiting for review.</p>
+                            )}
                         </section>
                         <section id="first-party-views" className="border">
                             <AdminPanelHeader
