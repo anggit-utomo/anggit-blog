@@ -3,7 +3,7 @@ export function WavyRule({ className }) {
         <svg
             aria-hidden="true"
             className={className}
-            viewBox="0 0 400 8"
+            viewBox="0 0 396 8"
             preserveAspectRatio="none"
             fill="none"
         >

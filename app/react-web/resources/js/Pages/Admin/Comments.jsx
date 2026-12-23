@@ -14,6 +14,7 @@ const states = [
 
 export default function Comments({ comments = [], status = "PENDING", counts = {} }) {
     const [action, setAction] = useState(null);
+    const [mutationBusy, setMutationBusy] = useState(false);
     const filters = states.map((item) => ({
         ...item,
         label: `${item.label} (${counts[item.value] ?? 0})`,
@@ -55,12 +56,12 @@ export default function Comments({ comments = [], status = "PENDING", counts = {
                             </div>
                             <div className="flex shrink-0 gap-2">
                                 {comment.status !== "APPROVED" && (
-                                    <Button type="button" size="sm" className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "APPROVED" })}>
+                                    <Button type="button" size="sm" disabled={mutationBusy} className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "APPROVED" })}>
                                         Approve
                                     </Button>
                                 )}
                                 {comment.status !== "REJECTED" && (
-                                    <Button type="button" size="sm" variant="outline" className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "REJECTED" })}>
+                                    <Button type="button" size="sm" variant="outline" disabled={mutationBusy} className="rounded-none font-mono text-xs" onClick={() => setAction({ comment, status: "REJECTED" })}>
                                         Reject
                                     </Button>
                                 )}
@@ -77,14 +78,17 @@ export default function Comments({ comments = [], status = "PENDING", counts = {
                     description={`Comment by ${action?.comment.nickname ?? "reader"} on “${action?.comment.postTitle ?? "post"}”.`}
                     confirmLabel={action?.status === "APPROVED" ? "Approve" : "Reject"}
                     destructive={action?.status === "REJECTED"}
+                    disabled={mutationBusy}
                     onConfirm={() => {
                         const endpoint = action.status === "APPROVED" ? "approve" : "reject";
                         router.post(`/admin/comments/${action.comment.id}/${endpoint}`, {}, {
+                            onStart: () => setMutationBusy(true),
                             onSuccess: () => toast.add({
                                 type: "success",
                                 title: action.status === "APPROVED" ? "Comment approved" : "Comment rejected",
                             }),
                             onError: () => toast.add({ type: "error", title: "Could not moderate comment" }),
+                            onFinish: () => setMutationBusy(false),
                         });
                     }}
                 />

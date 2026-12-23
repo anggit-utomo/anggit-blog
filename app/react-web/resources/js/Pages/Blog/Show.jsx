@@ -9,14 +9,18 @@ import { SiteLayout } from "@/components/blog/site-layout";
 import { WavyRule } from "@/components/blog/wavy-rule";
 import { BackTextLink } from "@/components/navigation/back-text-link";
 
+const wideWaveClassName = "-mx-4 w-[calc(100%+2rem)] text-marker-highlight sm:-mx-6 sm:w-[calc(100%+3rem)]";
+
 export default function BlogShowPage({ post, comments = [], commentResult = "" }) {
     const form = useForm({ nickname: "", content: "", website: "" });
     const [confirmOpen, setConfirmOpen] = useState(false);
     const submitComment = (event) => {
         event.preventDefault();
+        if (form.processing) return;
         setConfirmOpen(true);
     };
     const confirmSubmit = () => {
+        if (form.processing) return;
         form.post(`/blog/${encodeURIComponent(post.slug)}/comments`, {
             preserveScroll: true,
             onSuccess: (page) => {
@@ -43,64 +47,69 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
         <SiteLayout active="Blog">
             <article className="w-full border-b">
                 <div className="mx-4 max-w-5xl border-x bg-white px-4 py-10 md:mx-auto sm:px-6 md:py-16">
-                    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                        <BackTextLink href="/blog">Back to All Articles</BackTextLink>
-                        <header className="flex flex-col gap-4">
-                            <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
-                                {post.publishedAt} <span aria-hidden="true">·</span> {(post.categories?.length ? post.categories : [post.category]).filter(Boolean).join(" · ")}
-                                <span aria-hidden="true"> · </span>
-                                {post.readTimeMinutes} min read
-                            </p>
-                            <h1 className="text-balance text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
-                                {post.title}
-                            </h1>
-                            <p className="text-lg leading-relaxed text-muted-foreground">
-                                {post.summary}
-                            </p>
-                        </header>
-                        <WavyRule className="h-2 w-full text-marker-highlight" />
+                    <div className="mx-auto max-w-5xl">
+                        <div className="mx-auto flex max-w-3xl flex-col gap-8">
+                            <BackTextLink href="/blog">Back to All Articles</BackTextLink>
+                            <header className="flex flex-col gap-4">
+                                <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
+                                    {post.publishedAt} <span aria-hidden="true">·</span> {(post.categories?.length ? post.categories : [post.category]).filter(Boolean).join(" · ")}
+                                    <span aria-hidden="true"> · </span>
+                                    {post.readTimeMinutes} min read
+                                </p>
+                                <h1 className="text-balance text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
+                                    {post.title}
+                                </h1>
+                                <p className="text-lg leading-relaxed text-muted-foreground">
+                                    {post.summary}
+                                </p>
+                            </header>
+                        </div>
+                        <WavyRule className={`${wideWaveClassName} my-8 h-2`} />
                         <div
-                            className="flex flex-col gap-5 font-article text-lg leading-[1.7] text-foreground [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_h2]:mt-5 [&_h2]:font-sans [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h3]:mt-4 [&_h3]:font-sans [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:bg-muted [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre_code]:text-sm [&_pre_code]:leading-relaxed [&_ul]:list-disc"
+                            className="mx-auto flex max-w-3xl flex-col gap-5 font-article text-lg leading-[1.7] text-foreground [&_a]:text-primary [&_a]:underline [&_code]:font-mono [&_h2]:mt-5 [&_h2]:font-sans [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h3]:mt-4 [&_h3]:font-sans [&_h3]:text-xl [&_h3]:font-semibold [&_li]:ml-6 [&_ol]:list-decimal [&_p]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:bg-muted [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre_code]:text-sm [&_pre_code]:leading-relaxed [&_ul]:list-disc"
                             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
                         />
                     </div>
-                    <section id="comments" className="mx-auto mt-12 max-w-3xl border-t pt-8">
-                        <h2 className="text-2xl font-semibold">Comments</h2>
-                        <div className="mt-6 space-y-5">
-                            {comments.length ? comments.map((comment) => (
-                                <article key={comment.id} className="border-b pb-5">
-                                    <p className="font-mono text-xs text-muted-foreground">{comment.nickname} · {comment.createdAt}</p>
-                                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{comment.content}</p>
-                                </article>
-                            )) : <p className="mt-4 text-sm text-muted-foreground">No approved comments yet.</p>}
+                    <section id="comments" className="mx-auto mt-12 max-w-5xl">
+                        <WavyRule className={`${wideWaveClassName} mb-6 h-2`} />
+                        <div className="mx-auto max-w-3xl">
+                            <h2 className="text-2xl font-semibold">Comments</h2>
+                            <div className="mt-6 space-y-5">
+                                {comments.length ? comments.map((comment) => (
+                                    <article key={comment.id} className="border-b pb-5">
+                                        <p className="font-mono text-xs text-muted-foreground">{comment.nickname} · {comment.createdAt}</p>
+                                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{comment.content}</p>
+                                    </article>
+                                )) : <p className="mt-4 text-sm text-muted-foreground">No approved comments yet.</p>}
+                            </div>
+                            <form onSubmit={submitComment} className="mt-8 grid gap-4">
+                                <h3 className="font-semibold">Leave a comment</h3>
+                                {commentResult === "submitted" && (
+                                    <p role="status" className="text-sm">
+                                        Your comment was saved and will appear after it is approved by a moderator.
+                                    </p>
+                                )}
+                                {commentResult === "invalid" && (
+                                    <p role="alert" className="text-sm text-destructive">Please check your nickname and comment, then try again.</p>
+                                )}
+                                <label className="grid gap-2 text-sm font-medium">
+                                    Nickname
+                                    <Input required minLength={2} maxLength={50} disabled={form.processing} value={form.data.nickname} onChange={(event) => form.setData("nickname", event.target.value)} className="rounded-none" />
+                                </label>
+                                <label className="grid gap-2 text-sm font-medium">
+                                    Comment
+                                    <Textarea required minLength={2} maxLength={2000} disabled={form.processing} value={form.data.content} onChange={(event) => form.setData("content", event.target.value)} className="min-h-32 rounded-none" />
+                                </label>
+                                <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                                    Website
+                                    <input tabIndex={-1} autoComplete="off" disabled={form.processing} value={form.data.website} onChange={(event) => form.setData("website", event.target.value)} />
+                                </label>
+                                <p className="text-xs text-muted-foreground">Comments are reviewed before they appear. No account or email is required.</p>
+                                <Button type="submit" disabled={form.processing} className="w-fit rounded-none font-mono text-xs">
+                                    {form.processing ? "Submitting…" : "Submit comment"}
+                                </Button>
+                            </form>
                         </div>
-                        <form onSubmit={submitComment} className="mt-8 grid gap-4 border p-4 sm:p-6">
-                            <h3 className="font-semibold">Leave a comment</h3>
-                            {commentResult === "submitted" && (
-                                <p role="status" className="text-sm">
-                                    Your comment was saved and will appear after it is approved by a moderator.
-                                </p>
-                            )}
-                            {commentResult === "invalid" && (
-                                <p role="alert" className="text-sm text-destructive">Please check your nickname and comment, then try again.</p>
-                            )}
-                            <label className="grid gap-2 text-sm font-medium">
-                                Nickname
-                                <Input required minLength={2} maxLength={50} value={form.data.nickname} onChange={(event) => form.setData("nickname", event.target.value)} className="rounded-none" />
-                            </label>
-                            <label className="grid gap-2 text-sm font-medium">
-                                Comment
-                                <Textarea required minLength={2} maxLength={2000} value={form.data.content} onChange={(event) => form.setData("content", event.target.value)} className="min-h-32 rounded-none" />
-                            </label>
-                            <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-                                Website
-                                <input tabIndex={-1} autoComplete="off" value={form.data.website} onChange={(event) => form.setData("website", event.target.value)} />
-                            </label>
-                            <p className="text-xs text-muted-foreground">Comments are reviewed before they appear. No account or email is required.</p>
-                            <Button type="submit" disabled={form.processing} className="w-fit rounded-none font-mono text-xs">
-                                {form.processing ? "Submitting…" : "Submit comment"}
-                            </Button>
-                        </form>
                         <ConfirmDialog
                             open={confirmOpen}
                             onOpenChange={setConfirmOpen}

@@ -12,17 +12,20 @@ import { toast } from "@/components/ui/toast";
 export default function Categories({ categories = [], error = null }) {
     const { data, setData, post, processing, reset } = useForm({ name: "" });
     const [action, setAction] = useState(null);
+    const [mutationBusy, setMutationBusy] = useState(false);
     const active = categories.filter((category) => category.status === "ACTIVE");
     const archived = categories.filter((category) => category.status === "ARCHIVED");
 
     const create = (event) => {
         event.preventDefault();
+        if (processing || mutationBusy) return;
         setAction({ type: "create" });
     };
 
     const confirmAction = () => {
         if (action?.type === "create") {
             post("/admin/categories", {
+                onStart: () => setMutationBusy(true),
                 onSuccess: (page) => {
                     if (page.props.error) {
                         toast.add({ type: "error", title: "Category not added", description: page.props.error });
@@ -32,12 +35,14 @@ export default function Categories({ categories = [], error = null }) {
                     toast.add({ type: "success", title: "Category added" });
                 },
                 onError: () => toast.add({ type: "error", title: "Could not add category" }),
+                onFinish: () => setMutationBusy(false),
             });
             return;
         }
 
         const endpoint = action?.type === "archive" ? "archive" : "unarchive";
         router.post(`/admin/categories/${action.id}/${endpoint}`, {}, {
+            onStart: () => setMutationBusy(true),
             onSuccess: (page) => {
                 if (page.props.error) {
                     toast.add({ type: "error", title: page.props.error });
@@ -49,6 +54,7 @@ export default function Categories({ categories = [], error = null }) {
                 });
             },
             onError: () => toast.add({ type: "error", title: "Could not update category" }),
+            onFinish: () => setMutationBusy(false),
         });
     };
 
@@ -65,12 +71,13 @@ export default function Categories({ categories = [], error = null }) {
                     <form onSubmit={create} className="flex max-w-xl flex-col gap-3 sm:flex-row">
                         <Input
                             aria-label="Category name"
+                            disabled={processing || mutationBusy}
                             placeholder="New category name"
                             value={data.name}
                             onChange={(event) => setData("name", event.target.value)}
                             className="rounded-none border-input bg-background"
                         />
-                        <Button disabled={processing} className="shrink-0 rounded-none font-mono text-xs">
+                        <Button disabled={processing || mutationBusy} className="shrink-0 rounded-none font-mono text-xs">
                             <Plus data-icon="inline-start" aria-hidden="true" /> Add Category
                         </Button>
                     </form>
@@ -105,7 +112,7 @@ export default function Categories({ categories = [], error = null }) {
                     }
                     confirmLabel={action?.type === "create" ? "Add category" : action?.type === "archive" ? "Archive" : "Restore"}
                     destructive={action?.type === "archive"}
-                    disabled={processing}
+                    disabled={processing || mutationBusy}
                     onConfirm={confirmAction}
                 />
             </AdminLayout>
@@ -139,6 +146,7 @@ function CategoryTable({ title, categories, archived = false, onArchive, onUnarc
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            disabled={mutationBusy}
                                             onClick={() => onUnarchive(category)}
                                             className="rounded-none font-mono text-xs"
                                         >
@@ -149,6 +157,7 @@ function CategoryTable({ title, categories, archived = false, onArchive, onUnarc
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            disabled={mutationBusy}
                                             onClick={() => onArchive(category)}
                                             className="rounded-none font-mono text-xs"
                                         >

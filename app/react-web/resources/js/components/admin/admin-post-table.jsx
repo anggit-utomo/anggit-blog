@@ -21,15 +21,19 @@ export function AdminPostTable({
     trash = false,
 }) {
     const [action, setAction] = useState(null);
+    const [mutationBusy, setMutationBusy] = useState(false);
 
     const confirmAction = () => {
+        if (mutationBusy) return;
         const endpoint = action.type === "trash" ? "trash" : "restore";
         router.post(`/admin/posts/${action.post.id}/${endpoint}`, {}, {
+            onStart: () => setMutationBusy(true),
             onSuccess: () => toast.add({
                 type: "success",
                 title: action.type === "trash" ? "Post moved to Trash" : "Post restored",
             }),
             onError: () => toast.add({ type: "error", title: "Could not update post" }),
+            onFinish: () => setMutationBusy(false),
         });
     };
 
@@ -74,6 +78,7 @@ export function AdminPostTable({
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            disabled={mutationBusy}
                                             className="rounded-none font-mono text-xs"
                                             onClick={() => setAction({ type: "restore", post })}
                                         >
@@ -85,14 +90,19 @@ export function AdminPostTable({
                                                 type="button"
                                                 variant="link"
                                                 size="sm"
+                                                disabled={mutationBusy}
                                                 className="h-auto rounded-none p-0 font-mono text-xs text-destructive"
                                                 onClick={() => setAction({ type: "trash", post })}
                                             >
                                                 Trash
                                             </Button>
-                                            <AdminActionLink href={`/admin/posts/${post.id}/edit`}>
-                                                Edit
-                                            </AdminActionLink>
+                                            {mutationBusy ? (
+                                                <span aria-disabled="true" className="font-mono text-xs text-muted-foreground">
+                                                    Edit
+                                                </span>
+                                            ) : (
+                                                <AdminActionLink href={`/admin/posts/${post.id}/edit`}>Edit</AdminActionLink>
+                                            )}
                                         </div>
                                     )}
                                 </TableCell>
@@ -116,6 +126,7 @@ export function AdminPostTable({
                     : `“${action?.post.title ?? "This post"}” will return to active posts.`}
                 confirmLabel={action?.type === "trash" ? "Move to Trash" : "Restore post"}
                 destructive={action?.type === "trash"}
+                disabled={mutationBusy}
                 onConfirm={confirmAction}
             />
         </>

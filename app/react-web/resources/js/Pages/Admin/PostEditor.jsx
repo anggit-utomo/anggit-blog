@@ -144,6 +144,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
     const [autosaveState, setAutosaveState] = useState("saved");
     const contentRef = useRef(null);
     const lastSavedData = useRef(JSON.stringify(initial));
+    const isSaving = processing || autosaveState === "saving";
 
     useEffect(() => {
         if (!slugTouched && !post) setData("slug", slugify(data.title));
@@ -151,7 +152,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
 
     useEffect(() => {
         const serialized = JSON.stringify(data);
-        if (serialized === lastSavedData.current) return undefined;
+        if (processing || serialized === lastSavedData.current) return undefined;
 
         setAutosaveState("unsaved");
         if (!data.title.trim() || !data.slug.trim() || !data.content.trim()) {
@@ -195,20 +196,26 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
         }, 10_000);
 
         return () => window.clearTimeout(timeout);
-    }, [data, postId]);
+    }, [data, postId, processing]);
 
     const save = () => {
+        if (isSaving) return;
         submitPost(postId !== null ? `/admin/posts/${postId}` : "/admin/posts", {
-            onSuccess: () => toast.add({
-                type: "success",
-                title: data.status === "PUBLISHED" ? "Post published"
-                    : data.status === "SCHEDULED" ? "Post scheduled" : "Post saved",
-            }),
+            onSuccess: () => {
+                lastSavedData.current = JSON.stringify(data);
+                setAutosaveState("saved");
+                toast.add({
+                    type: "success",
+                    title: data.status === "PUBLISHED" ? "Post published"
+                        : data.status === "SCHEDULED" ? "Post scheduled" : "Post saved",
+                });
+            },
             onError: () => toast.add({ type: "error", title: "Could not save post" }),
         });
     };
     const submit = (event) => {
         event.preventDefault();
+        if (isSaving) return;
         if (data.status === "PUBLISHED" || data.status === "SCHEDULED") {
             setConfirmPublishOpen(true);
             return;
@@ -257,18 +264,18 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                 </div>
                                 <label className="flex flex-col gap-2 text-sm font-medium">
                                     Title
-                                    <Input value={data.title} onChange={(event) => setData("title", event.target.value)} className="rounded-none" />
+                                            <Input disabled={isSaving} value={data.title} onChange={(event) => setData("title", event.target.value)} className="rounded-none" />
                                     {errors.title && <span className="text-xs text-destructive">{errors.title}</span>}
                                 </label>
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <label className="flex flex-col gap-2 text-sm font-medium">
                                         Slug
-                                        <Input value={data.slug} onChange={(event) => { setSlugTouched(true); setData("slug", slugify(event.target.value)); }} className="rounded-none font-mono text-xs" />
+                                                <Input disabled={isSaving} value={data.slug} onChange={(event) => { setSlugTouched(true); setData("slug", slugify(event.target.value)); }} className="rounded-none font-mono text-xs" />
                                         {errors.slug && <span className="text-xs text-destructive">{errors.slug}</span>}
                                     </label>
                                     <label className="flex flex-col gap-2 text-sm font-medium">
                                         Summary
-                                        <Input value={data.summary} onChange={(event) => setData("summary", event.target.value)} className="rounded-none" />
+                                                <Input disabled={isSaving} value={data.summary} onChange={(event) => setData("summary", event.target.value)} className="rounded-none" />
                                         {errors.summary && <span className="text-xs text-destructive">{errors.summary}</span>}
                                     </label>
                                 </div>
@@ -277,16 +284,16 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                 <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/30 p-3">
                                     <div role="toolbar" aria-label="Markdown formatting" className="flex flex-wrap gap-2">
                                         {toolbarItems.map(([label, snippet]) => (
-                                            <Button key={label} type="button" variant="outline" size="sm" onClick={() => insertMarkdown(snippet)} className="rounded-none font-mono text-xs">
+                                            <Button key={label} type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => insertMarkdown(snippet)} className="rounded-none font-mono text-xs">
                                                 {label}
                                             </Button>
                                         ))}
                                     </div>
                                     <div className="flex gap-1" role="group" aria-label="Editor view">
-                                        <Button type="button" size="sm" variant={mode === "markdown" ? "default" : "outline"} onClick={() => setMode("markdown")} className="rounded-none font-mono text-xs">
+                                        <Button type="button" size="sm" variant={mode === "markdown" ? "default" : "outline"} disabled={isSaving} onClick={() => setMode("markdown")} className="rounded-none font-mono text-xs">
                                             <PencilSimple aria-hidden="true" /> Markdown
                                         </Button>
-                                        <Button type="button" size="sm" variant={mode === "preview" ? "default" : "outline"} onClick={() => setMode("preview")} className="rounded-none font-mono text-xs">
+                                        <Button type="button" size="sm" variant={mode === "preview" ? "default" : "outline"} disabled={isSaving} onClick={() => setMode("preview")} className="rounded-none font-mono text-xs">
                                             <Eye aria-hidden="true" /> Preview
                                         </Button>
                                     </div>
@@ -296,6 +303,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                         <Textarea
                                             ref={contentRef}
                                             aria-label="Markdown content"
+                                            disabled={isSaving}
                                             value={data.content}
                                             onChange={(event) => setData("content", event.target.value)}
                                             className="min-h-96 resize-y rounded-none font-mono text-xs leading-6"
@@ -312,6 +320,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                     Post state
                                     <select
                                         value={data.status}
+                                        disabled={isSaving}
                                         onChange={(event) => setData("status", event.target.value)}
                                         className="h-9 border border-input bg-background px-3 font-mono text-xs"
                                     >
@@ -326,6 +335,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                         Publish at ({data.scheduleTimezone})
                                         <Input
                                             type="datetime-local"
+                                            disabled={isSaving}
                                             value={data.scheduleAt}
                                             onChange={(event) => setData("scheduleAt", event.target.value)}
                                             className="rounded-none font-mono text-xs"
@@ -335,8 +345,8 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                 )}
                                 {errors.post && <p className="text-xs text-destructive">{errors.post}</p>}
                                 <div className="flex flex-col gap-2">
-                                    <Button type="submit" disabled={processing} className="w-full rounded-none font-mono text-xs">
-                                        {processing ? "Saving…" : data.status === "PUBLISHED" ? "Save & Publish" : data.status === "SCHEDULED" ? "Schedule Post" : "Save Draft"}
+                                <Button type="submit" disabled={isSaving} className="w-full rounded-none font-mono text-xs">
+                                    {isSaving ? "Saving…" : data.status === "PUBLISHED" ? "Save & Publish" : data.status === "SCHEDULED" ? "Schedule Post" : "Save Draft"}
                                     </Button>
                                     {post?.isPublished && (
                                         <p className="text-xs text-muted-foreground">Autosaved edits stay private until you explicitly publish.</p>
@@ -351,6 +361,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                             <label key={category.id} className="flex items-center gap-2 text-sm">
                                                 <Checkbox
                                                     checked={data.categories.includes(category.name)}
+                                                    disabled={isSaving}
                                                     onCheckedChange={(checked) => setData(
                                                         "categories",
                                                         checked
@@ -381,7 +392,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                         : `This post will become public at ${data.scheduleAt} (${data.scheduleTimezone}).`}
                     confirmLabel={data.status === "PUBLISHED" ? "Publish post" : "Schedule post"}
                     onConfirm={save}
-                    disabled={processing}
+                    disabled={isSaving}
                 />
             </AdminLayout>
         </>

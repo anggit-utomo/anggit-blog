@@ -46,6 +46,9 @@ without requiring a queue worker or sending comment email notifications.
   and comment moderation report through toasts; failures show error feedback.
 - Publishing/scheduling, moving a post to Trash/restoring it, category
   create/archive/restore, and comment moderation use confirmation dialogs.
+- In-flight saves and mutations lock their related form fields and action
+  controls until completion, preventing edits or duplicate submissions while
+  the server is processing.
 - Category archive actions use the marker highlight interaction. Archived
   categories can be restored from the Archived Categories table.
 - Switching to the Trash filter is client-side: active and trashed post lists
