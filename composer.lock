@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f1749075d92fd266a02a77dc4ac6bc4b",
+    "content-hash": "cc5970333a06588f2207b38a5ef931db",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -1713,6 +1713,112 @@
             "published-time": "2026-12-19T05:25:03+00:00"
         },
         {
+            "name": "marko/queue",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-queue.git",
+                "reference": "393ca1f37dd310e8f37f48fa15c0b850a6a15037"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-queue/zipball/393ca1f37dd310e8f37f48fa15c0b850a6a15037",
+                "reference": "393ca1f37dd310e8f37f48fa15c0b850a6a15037",
+                "shasum": ""
+            },
+            "require": {
+                "marko/clock": "self.version",
+                "marko/config": "self.version",
+                "marko/core": "self.version",
+                "marko/encryption": "self.version",
+                "marko/log": "self.version",
+                "php": "^8.6.0",
+                "psr/clock": "^1.0",
+                "psr/container": "^2.0"
+            },
+            "require-dev": {
+                "marko/cache": "self.version",
+                "marko/cache-redis": "self.version",
+                "marko/testing": "self.version",
+                "pestphp/pest": "^5.3"
+            },
+            "suggest": {
+                "ext-pcntl": "Required for queue:work job timeouts and graceful SIGTERM/SIGINT shutdown",
+                "marko/cache": "Atomic locks for UniqueJobInterface jobs and the cache restart signal (queue.restart_signal_driver = cache); pair it with marko/cache-redis so locks and restarts are shared by every server"
+            },
+            "type": "library",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Queue\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Queue interfaces and infrastructure for Marko Framework",
+            "support": {
+                "source": "https://github.com/marko-php/marko-queue/tree/0.18.0"
+            },
+            "time": "2026-12-18T15:55:10+00:00"
+        },
+        {
+            "name": "marko/queue-database",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-queue-database.git",
+                "reference": "86684cdbfea1fdfc1b78a1b7e92fbc589a26fa6b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-queue-database/zipball/86684cdbfea1fdfc1b78a1b7e92fbc589a26fa6b",
+                "reference": "86684cdbfea1fdfc1b78a1b7e92fbc589a26fa6b",
+                "shasum": ""
+            },
+            "require": {
+                "marko/clock": "self.version",
+                "marko/core": "self.version",
+                "marko/database": "self.version",
+                "marko/queue": "self.version",
+                "php": "^8.6.0",
+                "psr/clock": "^1.0"
+            },
+            "require-dev": {
+                "marko/database-mysql": "self.version",
+                "marko/database-pgsql": "self.version",
+                "marko/database-sqlite": "self.version",
+                "marko/testing": "self.version",
+                "pestphp/pest": "^5.3"
+            },
+            "type": "library",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Queue\\Database\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Database queue driver for Marko Framework",
+            "support": {
+                "source": "https://github.com/marko-php/marko-queue-database/tree/0.18.0"
+            },
+            "time": "2026-12-18T15:55:10+00:00",
+            "published-time": "2026-12-19T05:25:43+00:00"
+        },
+        {
             "name": "marko/ratelimiter",
             "version": "0.18.0",
             "source": {
@@ -3320,61 +3426,6 @@
                 "source": "https://github.com/marko-php/marko-process/tree/0.18.0"
             },
             "time": "2026-12-17T16:21:39+00:00"
-        },
-        {
-            "name": "marko/queue",
-            "version": "0.18.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/marko-php/marko-queue.git",
-                "reference": "393ca1f37dd310e8f37f48fa15c0b850a6a15037"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/marko-php/marko-queue/zipball/393ca1f37dd310e8f37f48fa15c0b850a6a15037",
-                "reference": "393ca1f37dd310e8f37f48fa15c0b850a6a15037",
-                "shasum": ""
-            },
-            "require": {
-                "marko/clock": "self.version",
-                "marko/config": "self.version",
-                "marko/core": "self.version",
-                "marko/encryption": "self.version",
-                "marko/log": "self.version",
-                "php": "^8.6.0",
-                "psr/clock": "^1.0",
-                "psr/container": "^2.0"
-            },
-            "require-dev": {
-                "marko/cache": "self.version",
-                "marko/cache-redis": "self.version",
-                "marko/testing": "self.version",
-                "pestphp/pest": "^5.3"
-            },
-            "suggest": {
-                "ext-pcntl": "Required for queue:work job timeouts and graceful SIGTERM/SIGINT shutdown",
-                "marko/cache": "Atomic locks for UniqueJobInterface jobs and the cache restart signal (queue.restart_signal_driver = cache); pair it with marko/cache-redis so locks and restarts are shared by every server"
-            },
-            "type": "library",
-            "extra": {
-                "marko": {
-                    "module": true
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Marko\\Queue\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Queue interfaces and infrastructure for Marko Framework",
-            "support": {
-                "source": "https://github.com/marko-php/marko-queue/tree/0.18.0"
-            },
-            "time": "2026-12-18T15:55:10+00:00"
         },
         {
             "name": "marko/testing",

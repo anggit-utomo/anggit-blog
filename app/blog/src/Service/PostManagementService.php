@@ -121,6 +121,7 @@ final readonly class PostManagementService
                 ? $post->publishedAt?->format(DATE_ATOM) ?? ''
                 : '',
             'isPublished' => $post->publishedAt !== null,
+            'audioStatus' => $post->audioStatus,
         ];
     }
 

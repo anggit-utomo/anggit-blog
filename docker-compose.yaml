@@ -39,6 +39,16 @@ services:
       - "127.0.0.1:1026:1025" # SMTP
       - "127.0.0.1:8026:8025" # Web UI
 
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    restart: unless-stopped
+    command: ["--voice", "en_US-lessac-medium"]
+    ports:
+      - "127.0.0.1:10200:10200"
+    volumes:
+      - piper_data:/data
+
 volumes:
   postgres_data:
   redis_data:
+  piper_data:

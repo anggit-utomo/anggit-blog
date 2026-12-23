@@ -89,6 +89,7 @@ it('protects subscriber management and analytics from unauthenticated visitors',
     adminClient()->get('/admin/subscribers/export')->assertRedirect('/admin/login');
     adminClient()->post('/admin/subscribers/1/remove')->assertRedirect('/admin/login');
     adminClient()->get('/admin/analytics')->assertRedirect('/admin/login');
+    adminClient()->post('/admin/posts/1/audio/regenerate')->assertRedirect('/admin/login');
 });
 
 it('protects post save actions from unauthenticated visitors', function (): void {

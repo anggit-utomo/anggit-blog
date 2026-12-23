@@ -22,7 +22,8 @@
         "league/commonmark": "^2.10",
         "marko/health": "^0.18.0",
         "marko/ratelimiter": "^0.18.0",
-        "marko/mail-smtp": "^0.18.0"
+        "marko/mail-smtp": "^0.18.0",
+        "marko/queue-database": "^0.18.0"
     },
     "require-dev": {
         "marko/devserver": "*",

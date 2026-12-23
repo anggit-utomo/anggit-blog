@@ -10,6 +10,7 @@ use App\Blog\Repository\PostRepository;
 use App\Blog\Service\CommentManagementService;
 use App\Blog\Service\CommentManagementServiceInterface;
 use App\Blog\Service\PageViewServiceInterface;
+use App\Blog\Service\PostAudioServiceInterface;
 use DateTimeImmutable;
 use Marko\Database\Entity\Entity;
 use Marko\Database\Entity\EntityCollection;
@@ -34,6 +35,13 @@ function blogClientWithPostService(
                 }
             };
             $container->instance(PageViewServiceInterface::class, $views);
+            $audio = new class implements PostAudioServiceInterface {
+                public function ensureQueued(int $postId): string { return 'PENDING'; }
+                public function regenerate(int $postId): string { return 'PENDING'; }
+                public function generate(int $postId, string $contentHash): void {}
+                public function audioForPublishedPost(int $postId): ?string { return null; }
+            };
+            $container->instance(PostAudioServiceInterface::class, $audio);
             if ($comments !== null) {
                 $container->instance(CommentManagementServiceInterface::class, $comments);
             }

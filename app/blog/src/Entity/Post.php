@@ -68,4 +68,10 @@ class Post extends Entity
 
     #[Column]
     public ?DateTimeImmutable $draftUpdatedAt = null;
+
+    #[Column]
+    public string $audioStatus = 'NOT_GENERATED';
+
+    #[Column]
+    public ?string $audioHash = null;
 }

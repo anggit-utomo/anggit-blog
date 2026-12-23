@@ -9,6 +9,7 @@ use App\Blog\Service\CategoryManagementService;
 use App\Blog\Service\CommentManagementServiceInterface;
 use App\Blog\Service\SubscriberService;
 use App\Blog\Service\PageViewServiceInterface;
+use App\Blog\Service\PostAudioServiceInterface;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -29,6 +30,7 @@ final readonly class AdminController
         private CommentManagementServiceInterface $comments,
         private SubscriberService $subscribers,
         private PageViewServiceInterface $views,
+        private PostAudioServiceInterface $audio,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -292,6 +294,14 @@ final readonly class AdminController
         return Response::redirect('/admin/posts?view=trash');
     }
 
+    #[Post('/admin/posts/{id}/audio/regenerate', name: 'admin.posts.audio.regenerate')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function regeneratePostAudio(Request $request, int $id): Response
+    {
+        $this->audio->regenerate($id);
+        return Response::redirect('/admin/posts/' . $id . '/edit');
+    }
+
     #[Post('/admin/posts', name: 'admin.posts.store')]
     #[Middleware(AdminAuthMiddleware::class)]
     public function storePost(Request $request): Response
@@ -353,6 +363,9 @@ final readonly class AdminController
                 ->withStatus(422);
         }
 
+        if ($result['post']['status'] === 'PUBLISHED' && $result['post']['id'] !== null) {
+            $this->audio->ensureQueued((int) $result['post']['id']);
+        }
         return Response::redirect('/admin/posts/' . $result['post']['id'] . '/edit');
     }
 

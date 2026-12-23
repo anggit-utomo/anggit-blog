@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { useForm } from "@inertiajs/react";
+import { useEffect, useState } from "react";
+import { ShareNetworkIcon } from "@phosphor-icons/react";
+import { router, useForm } from "@inertiajs/react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -11,9 +12,16 @@ import { BackTextLink } from "@/components/navigation/back-text-link";
 
 const wideWaveClassName = "-mx-4 w-[calc(100%+2rem)] text-marker-highlight sm:-mx-6 sm:w-[calc(100%+3rem)]";
 
-export default function BlogShowPage({ post, comments = [], commentResult = "" }) {
+export default function BlogShowPage({ post, comments = [], commentResult = "", audioUrl = null, audioStatus = "PENDING" }) {
     const form = useForm({ nickname: "", content: "", website: "" });
     const [confirmOpen, setConfirmOpen] = useState(false);
+    useEffect(() => {
+        if (audioStatus !== "PENDING") return undefined;
+        const interval = window.setInterval(() => {
+            router.reload({ only: ["audioStatus", "audioUrl"], preserveScroll: true });
+        }, 5000);
+        return () => window.clearInterval(interval);
+    }, [audioStatus, post.slug]);
     const submitComment = (event) => {
         event.preventDefault();
         if (form.processing) return;
@@ -42,6 +50,33 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
             onError: () => toast.add({ type: "error", title: "Could not submit comment" }),
         });
     };
+    const shareArticle = async () => {
+        const url = window.location.href;
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: post.title, url });
+                return;
+            }
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const input = document.createElement("textarea");
+                input.value = url;
+                input.style.position = "fixed";
+                input.style.opacity = "0";
+                document.body.append(input);
+                input.select();
+                const copied = document.execCommand("copy");
+                input.remove();
+                if (!copied) throw new Error("Clipboard copy failed");
+            }
+            toast.add({ type: "success", title: "Article link copied" });
+        } catch (error) {
+            if (error?.name !== "AbortError") {
+                toast.add({ type: "error", title: "Could not share article" });
+            }
+        }
+    };
 
     return (
         <SiteLayout active="Blog">
@@ -63,6 +98,27 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
                                     {post.summary}
                                 </p>
                             </header>
+                            <div className="flex min-w-0 items-end gap-3">
+                                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                                    <p className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                                        Listen to article · cached TTS
+                                    </p>
+                                    {audioUrl ? (
+                                        <audio controls preload="none" className="h-10 w-full" src={audioUrl}>
+                                            Your browser does not support audio playback.
+                                        </audio>
+                                    ) : (
+                                        <p role="status" className="truncate text-xs text-muted-foreground">
+                                            {audioStatus === "FAILED" ? "Article audio is temporarily unavailable." :
+                                                audioStatus === "NOT_AVAILABLE" ? "Article audio is not available." : "Preparing cached audio…"}
+                                        </p>
+                                    )}
+                                </div>
+                                <Button type="button" variant="outline" onClick={shareArticle} className="h-9 shrink-0 rounded-none px-3 font-mono text-xs">
+                                    <ShareNetworkIcon data-icon="inline-start" aria-hidden="true" />
+                                    Share
+                                </Button>
+                            </div>
                         </div>
                         <WavyRule className={`${wideWaveClassName} my-8 h-2`} />
                         <div

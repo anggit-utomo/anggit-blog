@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, router, useForm } from "@inertiajs/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, PencilSimple } from "@phosphor-icons/react";
 import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
@@ -141,6 +141,8 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
     const [slugTouched, setSlugTouched] = useState(Boolean(post));
     const [mode, setMode] = useState("markdown");
     const [confirmPublishOpen, setConfirmPublishOpen] = useState(false);
+    const [audioConfirmOpen, setAudioConfirmOpen] = useState(false);
+    const [audioProcessing, setAudioProcessing] = useState(false);
     const [autosaveState, setAutosaveState] = useState("saved");
     const contentRef = useRef(null);
     const lastSavedData = useRef(JSON.stringify(initial));
@@ -377,8 +379,26 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                 {errors.categories && <p className="text-xs text-destructive">{errors.categories}</p>}
                             </section>
                             <section className="space-y-2 p-4 sm:p-6">
-                                <h2 className="font-semibold">Article audio</h2>
-                                <p className="font-mono text-[10px] text-muted-foreground">COMING IN A FUTURE PHASE</p>
+                                <div className="flex items-center justify-between gap-3">
+                                    <h2 className="font-semibold">Article audio</h2>
+                                    <span className="font-mono text-[10px] text-muted-foreground">
+                                        {post?.audioStatus ?? "GENERATED ON PUBLISH"}
+                                    </span>
+                                </div>
+                                <p className="text-xs leading-5 text-muted-foreground">
+                                    Piper audio is generated asynchronously on publication. Editing published content invalidates the old audio until its replacement is ready.
+                                </p>
+                                {post?.status === "PUBLISHED" && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={isSaving || audioProcessing || post.audioStatus === "PENDING"}
+                                        onClick={() => setAudioConfirmOpen(true)}
+                                        className="rounded-none font-mono text-xs"
+                                    >
+                                        Invalidate &amp; regenerate
+                                    </Button>
+                                )}
                             </section>
                         </aside>
                     </div>
@@ -393,6 +413,23 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                     confirmLabel={data.status === "PUBLISHED" ? "Publish post" : "Schedule post"}
                     onConfirm={save}
                     disabled={isSaving}
+                />
+                <ConfirmDialog
+                    open={audioConfirmOpen}
+                    onOpenChange={setAudioConfirmOpen}
+                    title="Regenerate article audio?"
+                    description="The current cached audio will be removed immediately. A replacement will be generated in the background and will be unavailable until ready."
+                    confirmLabel="Regenerate audio"
+                    disabled={audioProcessing}
+                    onConfirm={() => {
+                        if (!post?.id || audioProcessing) return;
+                        router.post(`/admin/posts/${post.id}/audio/regenerate`, {}, {
+                            onStart: () => setAudioProcessing(true),
+                            onSuccess: () => toast.add({ type: "info", title: "Audio regeneration queued" }),
+                            onError: () => toast.add({ type: "error", title: "Could not queue audio regeneration" }),
+                            onFinish: () => setAudioProcessing(false),
+                        });
+                    }}
                 />
             </AdminLayout>
         </>
