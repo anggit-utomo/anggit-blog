@@ -7,6 +7,8 @@ namespace App\Admin\Controller;
 use App\Blog\Service\PostManagementService;
 use App\Blog\Service\CategoryManagementService;
 use App\Blog\Service\CommentManagementServiceInterface;
+use App\Blog\Service\SubscriberService;
+use App\Blog\Service\PageViewServiceInterface;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -25,6 +27,8 @@ final readonly class AdminController
         private PostManagementService $posts,
         private CategoryManagementService $categories,
         private CommentManagementServiceInterface $comments,
+        private SubscriberService $subscribers,
+        private PageViewServiceInterface $views,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -109,7 +113,49 @@ final readonly class AdminController
             'recentPosts' => array_slice($posts, 0, 5),
             'pendingComments' => count($pendingComments),
             'recentPendingComments' => array_slice($pendingComments, 0, 5),
+            'views30d' => $this->views->summary(30)['total'],
         ]);
+    }
+
+    #[Get('/admin/subscribers', name: 'admin.subscribers.index')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function subscribers(Request $request): Response
+    {
+        $search = (string) $request->input('search', '');
+        return $this->inertia->render($request, 'Admin/Subscribers', [
+            ...$this->subscribers->listing($search),
+            'search' => $search,
+        ]);
+    }
+
+    #[Get('/admin/subscribers/export', name: 'admin.subscribers.export')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function exportSubscribers(Request $request): Response
+    {
+        $rows = $this->subscribers->listing()['items'];
+        $csv = fopen('php://temp', 'r+');
+        fputcsv($csv, ['Email', 'Status', 'Subscribed at', 'Confirmed at']);
+        foreach ($rows as $row) fputcsv($csv, [$row['email'], $row['status'], $row['createdAt'], $row['confirmedAt']]);
+        rewind($csv);
+        $body = stream_get_contents($csv);
+        fclose($csv);
+        return new Response($body ?: '', 200, ['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="subscribers.csv"']);
+    }
+
+    #[Post('/admin/subscribers/{id}/remove', name: 'admin.subscribers.remove')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function removeSubscriber(Request $request, int $id): Response
+    {
+        $this->subscribers->remove($id);
+        return Response::redirect('/admin/subscribers');
+    }
+
+    #[Get('/admin/analytics', name: 'admin.analytics.index')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function analytics(Request $request): Response
+    {
+        $days = (int) $request->input('days', 30);
+        return $this->inertia->render($request, 'Admin/Analytics', ['analytics' => $this->views->summary($days)]);
     }
 
     #[Get('/admin/posts', name: 'admin.posts.index')]

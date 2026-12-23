@@ -1,5 +1,8 @@
 import { ArrowUpRightIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { useForm, usePage } from "@inertiajs/react";
+import { useState } from "react";
 import { MarkerLink } from "@/components/blog/marker-link";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -12,6 +15,20 @@ const socials = [
 ];
 
 export function SiteFooter() {
+    const form = useForm({ email: "", consent: false });
+    const [submitted, setSubmitted] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const newsletterResult = new URLSearchParams(usePage().url.split("?")[1] ?? "").get("newsletter");
+    const submitNewsletter = (event) => {
+        event.preventDefault();
+        if (form.processing) return;
+        setConfirmOpen(true);
+    };
+    const confirmSubscription = () => {
+        if (form.processing) return;
+        form.transform((data) => ({ ...data, consent: true }));
+        form.post("/newsletter/subscribe", { onSuccess: () => setSubmitted(true) });
+    };
     return (
         <>
             <footer id="contact" className="w-full border-b">
@@ -73,19 +90,39 @@ export function SiteFooter() {
                                 Monthly notes on JavaScript, PHP, Docker, and Kubernetes. No spam.
                             </p>
                         </div>
-                        <div className="flex w-full flex-col gap-3 sm:flex-row md:max-w-md">
+                        <form onSubmit={submitNewsletter} className="flex w-full flex-col gap-3 sm:flex-row md:max-w-md">
                             <Field className="flex-1">
                                 <FieldLabel htmlFor="newsletter-email">Email address</FieldLabel>
                                 <Input
                                     id="newsletter-email"
                                     type="email"
+                                    required
+                                    maxLength={254}
+                                    disabled={form.processing}
                                     placeholder="you@domain.com"
+                                    value={form.data.email}
+                                    onChange={(event) => form.setData("email", event.target.value)}
                                 />
                             </Field>
-                            <Button type="button" className="sm:self-end">
-                                Subscribe
+                            <Button type="submit" disabled={form.processing} className="sm:self-end">
+                                {form.processing ? "Sending…" : "Subscribe"}
                             </Button>
-                        </div>
+                            <p role="status" className="text-xs text-muted-foreground sm:absolute sm:mt-20">
+                                {submitted || newsletterResult === "check-email" ? "Check your inbox to confirm your subscription." :
+                                    newsletterResult === "confirmed" ? "Subscription confirmed. Welcome!" :
+                                        newsletterResult === "unsubscribed" ? "You have been unsubscribed." :
+                                            newsletterResult ? "That link or email could not be processed." : "We’ll email you a confirmation link first."}
+                            </p>
+                        </form>
+                        <ConfirmDialog
+                            open={confirmOpen}
+                            onOpenChange={setConfirmOpen}
+                            title="Confirm newsletter subscription?"
+                            description={`Subscribe ${form.data.email || "this email address"} to receive emails about new posts. We’ll send a confirmation link, and you can unsubscribe at any time.`}
+                            confirmLabel="Yes, subscribe"
+                            disabled={form.processing}
+                            onConfirm={confirmSubscription}
+                        />
                     </div>
                 </div>
             </section>

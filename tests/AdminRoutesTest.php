@@ -84,6 +84,13 @@ it('protects comment moderation from unauthenticated visitors', function (): voi
         ->assertRedirect('/admin/login');
 });
 
+it('protects subscriber management and analytics from unauthenticated visitors', function (): void {
+    adminClient()->get('/admin/subscribers')->assertRedirect('/admin/login');
+    adminClient()->get('/admin/subscribers/export')->assertRedirect('/admin/login');
+    adminClient()->post('/admin/subscribers/1/remove')->assertRedirect('/admin/login');
+    adminClient()->get('/admin/analytics')->assertRedirect('/admin/login');
+});
+
 it('protects post save actions from unauthenticated visitors', function (): void {
     adminClient()
         ->post('/admin/posts', [

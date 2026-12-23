@@ -25,8 +25,8 @@ const navigationItems = [
     { id: "posts", label: "Posts", href: "/admin/posts", icon: Article, enabled: true },
     { id: "categories", label: "Categories", href: "/admin/categories", icon: Folder, enabled: true },
     { id: "comments", label: "Comments", href: "/admin/comments", icon: ChatCircle, enabled: true },
-    { id: "subscribers", label: "Subscribers", icon: Users, enabled: false },
-    { id: "analytics", label: "Analytics", icon: ChartBar, enabled: false },
+    { id: "subscribers", label: "Subscribers", href: "/admin/subscribers", icon: Users, enabled: true },
+    { id: "analytics", label: "Analytics", href: "/admin/analytics", icon: ChartBar, enabled: true },
 ];
 
 function AdminSidebar({ activeItem }) {

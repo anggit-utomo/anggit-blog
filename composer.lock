@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a042b0dbb02e354ac033ca68f6777d11",
+    "content-hash": "f1749075d92fd266a02a77dc4ac6bc4b",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -1515,6 +1515,103 @@
                 "source": "https://github.com/marko-php/marko-log-stream/tree/0.18.0"
             },
             "time": "2026-12-12T18:25:41+00:00"
+        },
+        {
+            "name": "marko/mail",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-mail.git",
+                "reference": "8e4676dbef8b259356d3f211b7354c980dda5baa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-mail/zipball/8e4676dbef8b259356d3f211b7354c980dda5baa",
+                "reference": "8e4676dbef8b259356d3f211b7354c980dda5baa",
+                "shasum": ""
+            },
+            "require": {
+                "marko/config": "self.version",
+                "marko/core": "self.version",
+                "php": "^8.6.0",
+                "psr/container": "^2.0"
+            },
+            "require-dev": {
+                "marko/log-file": "self.version",
+                "marko/mail-log": "self.version",
+                "marko/testing": "self.version",
+                "marko/view": "self.version",
+                "marko/view-latte": "self.version",
+                "pestphp/pest": "^5.3"
+            },
+            "suggest": {
+                "marko/view": "Required for Message::view(); install an engine such as marko/view-twig or marko/view-latte"
+            },
+            "type": "library",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Mail\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Marko Framework Mail - Message building and mailing interfaces",
+            "support": {
+                "source": "https://github.com/marko-php/marko-mail/tree/0.18.0"
+            },
+            "time": "2026-12-18T15:55:10+00:00"
+        },
+        {
+            "name": "marko/mail-smtp",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-mail-smtp.git",
+                "reference": "8fa8636bb32e198c87db0f347a9b5f6f6f2e50ac"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-mail-smtp/zipball/8fa8636bb32e198c87db0f347a9b5f6f6f2e50ac",
+                "reference": "8fa8636bb32e198c87db0f347a9b5f6f6f2e50ac",
+                "shasum": ""
+            },
+            "require": {
+                "marko/core": "self.version",
+                "marko/mail": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "marko/testing": "self.version",
+                "pestphp/pest": "^5.3"
+            },
+            "type": "library",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Mail\\Smtp\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "SMTP driver for Marko Framework Mail",
+            "support": {
+                "source": "https://github.com/marko-php/marko-mail-smtp/tree/0.18.0"
+            },
+            "time": "2026-12-17T15:15:34+00:00",
+            "published-time": "2026-12-19T05:24:56+00:00"
         },
         {
             "name": "marko/media",
@@ -3070,58 +3167,6 @@
             },
             "time": "2026-12-18T23:05:58+00:00",
             "published-time": "2026-12-19T05:22:36+00:00"
-        },
-        {
-            "name": "marko/mail",
-            "version": "0.18.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/marko-php/marko-mail.git",
-                "reference": "8e4676dbef8b259356d3f211b7354c980dda5baa"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/marko-php/marko-mail/zipball/8e4676dbef8b259356d3f211b7354c980dda5baa",
-                "reference": "8e4676dbef8b259356d3f211b7354c980dda5baa",
-                "shasum": ""
-            },
-            "require": {
-                "marko/config": "self.version",
-                "marko/core": "self.version",
-                "php": "^8.6.0",
-                "psr/container": "^2.0"
-            },
-            "require-dev": {
-                "marko/log-file": "self.version",
-                "marko/mail-log": "self.version",
-                "marko/testing": "self.version",
-                "marko/view": "self.version",
-                "marko/view-latte": "self.version",
-                "pestphp/pest": "^5.3"
-            },
-            "suggest": {
-                "marko/view": "Required for Message::view(); install an engine such as marko/view-twig or marko/view-latte"
-            },
-            "type": "library",
-            "extra": {
-                "marko": {
-                    "module": true
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Marko\\Mail\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Marko Framework Mail - Message building and mailing interfaces",
-            "support": {
-                "source": "https://github.com/marko-php/marko-mail/tree/0.18.0"
-            },
-            "time": "2026-12-18T15:55:10+00:00"
         },
         {
             "name": "marko/mcp",

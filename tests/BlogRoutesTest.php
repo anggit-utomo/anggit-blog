@@ -9,6 +9,7 @@ use App\Blog\Repository\CommentRepositoryInterface;
 use App\Blog\Repository\PostRepository;
 use App\Blog\Service\CommentManagementService;
 use App\Blog\Service\CommentManagementServiceInterface;
+use App\Blog\Service\PageViewServiceInterface;
 use DateTimeImmutable;
 use Marko\Database\Entity\Entity;
 use Marko\Database\Entity\EntityCollection;
@@ -25,6 +26,14 @@ function blogClientWithPostService(
         dirname(__DIR__),
         static function (ContainerInterface $container) use ($posts, $comments): void {
             $container->instance(PostService::class, $posts);
+            $views = new class implements PageViewServiceInterface {
+                public function record(int $postId): void {}
+                public function summary(int $days = 30): array
+                {
+                    return ['range' => (string) $days, 'total' => 0, 'previousTotal' => 0, 'topPosts' => [], 'daily' => []];
+                }
+            };
+            $container->instance(PageViewServiceInterface::class, $views);
             if ($comments !== null) {
                 $container->instance(CommentManagementServiceInterface::class, $comments);
             }

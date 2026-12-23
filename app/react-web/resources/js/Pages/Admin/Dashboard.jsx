@@ -108,7 +108,7 @@ export default function Dashboard({
                         <section id="first-party-views" className="border">
                             <AdminPanelHeader
                                 title="First-Party Views"
-                                action={<span className="font-mono text-[10px] text-muted-foreground">COMING SOON</span>}
+                                    action={<MarkerLink href="/admin/analytics" className="font-mono text-xs text-primary">View analytics</MarkerLink>}
                             />
                             <div className="flex flex-col gap-3 p-6 text-sm">
                                 <div className="flex justify-between">
