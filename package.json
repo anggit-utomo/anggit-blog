@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "vite build",
+    "build:ssr": "vite build --ssr app/react-web/resources/js/ssr.jsx --outDir storage/ssr",
+    "start:ssr": "node storage/ssr/ssr.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

@@ -23,7 +23,8 @@
         "marko/health": "^0.18.0",
         "marko/ratelimiter": "^0.18.0",
         "marko/mail-smtp": "^0.18.0",
-        "marko/queue-database": "^0.18.0"
+        "marko/queue-database": "^0.18.0",
+        "marko/roadrunner": "^0.18.0"
     },
     "require-dev": {
         "marko/devserver": "*",
@@ -31,7 +32,8 @@
         "pestphp/pest": "^5.3",
         "marko/mcp": "^0.18.0",
         "marko/lsp": "^0.18.0",
-        "marko/docs-fts": "^0.18.0"
+        "marko/docs-fts": "^0.18.0",
+        "spiral/roadrunner-cli": "^3.1"
     },
     "suggest": {
         "marko/database-pgsql": "PostgreSQL database driver (recommended; strong JSON, FTS, pgvector support)",

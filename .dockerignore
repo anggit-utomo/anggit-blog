@@ -1,0 +1,13 @@
+.env
+.git
+.marko
+.phpunit.cache
+.rr.yaml.local
+node_modules
+public/build
+public/hot
+public/storage
+rr
+storage/*
+vendor
+!storage/.gitkeep

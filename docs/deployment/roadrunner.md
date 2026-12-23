@@ -1,0 +1,53 @@
+# Docker deployment with RoadRunner and Inertia SSR
+
+The application stack runs in Docker Compose: RoadRunner serves PHP, a Node
+service handles Inertia SSR, and a dedicated worker processes Piper audio jobs.
+PostgreSQL, Piper, and persistent application storage are also defined in
+Compose. The app, SSR, and worker services use the `application` profile so the
+existing infrastructure-only Compose workflow remains available.
+
+## VPS setup
+
+1. Install Docker Engine and the Compose plugin on the VPS.
+2. Copy the repository and create `.env` from `.env.example`.
+3. Set `APP_URL` to the public HTTPS URL and replace `POSTGRES_PASSWORD` with a
+   strong, unique secret. Configure the SMTP, signing, and encryption keys
+   there as well. Do not commit `.env`.
+4. Start the complete application stack:
+
+```bash
+docker compose --profile application up -d --build
+```
+
+The multi-stage Docker build creates the PHP image, RoadRunner binary, browser
+assets, and SSR bundle. Compose starts the RoadRunner app on host
+`127.0.0.1:8080`, with the SSR and worker services private to the Compose
+network. Point the VPS's HTTPS reverse proxy at `127.0.0.1:8080`.
+
+Apply pending schema migrations after starting the stack:
+
+```bash
+docker compose --profile application run --rm app vendor/bin/marko db:migrate
+```
+
+The Compose profile sets `INERTIA_SSR_URL=http://ssr:13714`, so PHP reaches the
+SSR service over the private network. The queue worker and web service share
+the `app_storage` volume for generated audio and other local filesystem data.
+PostgreSQL data is persisted separately in `postgres_data`.
+
+## Smoke check
+
+Confirm all app services are running:
+
+```bash
+docker compose --profile application ps
+curl -fsS http://127.0.0.1:8080/ | grep -o 'data-server-rendered="true"'
+```
+
+RoadRunner serves files in `public/` directly and rejects PHP and `.htaccess`
+files from static serving. Its request-size limit, worker recycling limits, and
+listener address are in `.rr.yaml`; adjust the YAML directly if the defaults
+need to change.
+
+Back up the `postgres_data` volume and the `app_storage` volume. The second
+volume contains audio caches and file-backed sessions.

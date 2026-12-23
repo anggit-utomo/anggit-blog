@@ -3,15 +3,15 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgresql
-      POSTGRES_PASSWORD: postgresql
-      POSTGRES_DB: my_blog
+      POSTGRES_USER: ${POSTGRES_USER:-postgresql}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgresql}
+      POSTGRES_DB: ${POSTGRES_DB:-my_blog}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgresql -d my_blog"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,7 +48,87 @@ services:
     volumes:
       - piper_data:/data
 
+  app:
+    profiles: ["application"]
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-my_blog}
+      DB_USERNAME: ${POSTGRES_USER:-postgresql}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgresql}
+      INERTIA_SSR_ENABLED: "true"
+      INERTIA_SSR_URL: http://ssr:13714
+      PIPER_HOST: piper
+      PIPER_PORT: 10200
+    command: ["vendor/bin/marko", "rr:serve", "--config=.rr.yaml"]
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - app_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      piper:
+        condition: service_healthy
+      ssr:
+        condition: service_healthy
+
+  worker:
+    profiles: ["application"]
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-my_blog}
+      DB_USERNAME: ${POSTGRES_USER:-postgresql}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgresql}
+      PIPER_HOST: piper
+      PIPER_PORT: 10200
+    command: ["vendor/bin/marko", "queue:work", "--queue=audio", "--sleep=1", "--timeout=300"]
+    volumes:
+      - app_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      piper:
+        condition: service_healthy
+
+  ssr:
+    profiles: ["application"]
+    build:
+      context: .
+      target: ssr
+    restart: unless-stopped
+    environment:
+      PORT: 13714
+    expose:
+      - "13714"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const s=require('node:net').connect(13714,'127.0.0.1');s.on('connect',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
   redis_data:
   piper_data:
+  app_storage:
