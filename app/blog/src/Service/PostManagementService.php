@@ -80,7 +80,7 @@ final readonly class PostManagementService
                 'categories' => $this->categoryNames($post),
                 'summary' => $post->summary,
                 'readTimeMinutes' => $post->readTimeMinutes,
-                'publishedAt' => $post->publishedAt?->format('Y-m-d') ?? '',
+                'publishedAt' => $post->publishedAt?->format('Y-m-d H:i') ?? '',
                 'updatedAt' => $post->draftUpdatedAt?->format('Y-m-d H:i')
                     ?? $post->updatedAt?->format('Y-m-d H:i')
                     ?? $post->publishedAt?->format('Y-m-d H:i')
@@ -98,7 +98,7 @@ final readonly class PostManagementService
     }
 
     /**
-     * @return array{id: int|null, title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: 'DRAFT'|'PUBLISHED'|'SCHEDULED', isPublished: bool}
+     * @return array{id: int|null, title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: 'DRAFT'|'PUBLISHED'|'SCHEDULED', scheduleAt: string, isPublished: bool}
      */
     public function postForEditor(int $id): ?array
     {
@@ -117,12 +117,15 @@ final readonly class PostManagementService
             'category' => $post->draftCategory ?? $post->category,
             'categories' => $this->categoryNames($post, true),
             'status' => $post->draftStatus ?? $this->statusOf($post),
+            'scheduleAt' => $this->statusOf($post) === 'SCHEDULED'
+                ? $post->publishedAt?->format('Y-m-d\TH:i') ?? ''
+                : '',
             'isPublished' => $post->publishedAt !== null,
         ];
     }
 
     /**
-     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string} $input
+     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt?: string} $input
      * @return array{postId: int|null, errors: array<string, string>}
      */
     public function autosavePost(?int $id, array $input): array
@@ -167,7 +170,7 @@ final readonly class PostManagementService
     }
 
     /**
-     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string} $input
+     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt?: string} $input
      * @return array{post: array{id: int|null, title: string, slug: string, summary: string, content: string, category: string, status: 'DRAFT'|'PUBLISHED'|'SCHEDULED'}|null, errors: array<string, string>}
      */
     public function savePost(?int $id, array $input): array
@@ -191,7 +194,13 @@ final readonly class PostManagementService
         $post->category = $values['categories'][0] ?? '';
         $post->readTimeMinutes = $this->readTimeMinutes($values['content']);
         $post->updatedAt = new DateTimeImmutable();
-        $post->publishedAt = $values['status'] === 'PUBLISHED' ? ($post->publishedAt ?? new DateTimeImmutable()) : null;
+        $post->publishedAt = match ($values['status']) {
+            'PUBLISHED' => $post->publishedAt !== null && $post->publishedAt <= new DateTimeImmutable()
+                ? $post->publishedAt
+                : new DateTimeImmutable(),
+            'SCHEDULED' => new DateTimeImmutable($values['scheduleAt']),
+            default => null,
+        };
         $this->clearDraft($post);
         $this->posts->save($post);
 
@@ -210,7 +219,7 @@ final readonly class PostManagementService
     }
 
     /**
-     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string} $input
+     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt?: string} $input
      * @return array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string}
      */
     private function normalize(array $input): array
@@ -230,11 +239,12 @@ final readonly class PostManagementService
                 static fn (string $name): bool => $name !== '',
             ))),
             'status' => strtoupper($input['status']),
+            'scheduleAt' => trim((string) ($input['scheduleAt'] ?? '')),
         ];
     }
 
     /**
-     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string} $values
+     * @param array{title: string, slug: string, summary: string, content: string, category: string, categories: list<string>, status: string, scheduleAt: string} $values
      * @return array<string, string>
      */
     private function validate(array $values, ?int $id, Post $post): array
@@ -255,8 +265,18 @@ final readonly class PostManagementService
                 $errors['slug'] = 'That slug is already in use.';
             }
         }
-        if (!in_array($values['status'], ['DRAFT', 'PUBLISHED'], true)) {
-            $errors['status'] = 'Choose Draft or Published.';
+        if (!in_array($values['status'], ['DRAFT', 'PUBLISHED', 'SCHEDULED'], true)) {
+            $errors['status'] = 'Choose Draft, Published, or Scheduled.';
+        }
+        if ($values['status'] === 'SCHEDULED') {
+            try {
+                $scheduledAt = new DateTimeImmutable($values['scheduleAt']);
+                if ($values['scheduleAt'] === '' || $scheduledAt <= new DateTimeImmutable()) {
+                    $errors['scheduleAt'] = 'Choose a date and time in the future.';
+                }
+            } catch (\Throwable) {
+                $errors['scheduleAt'] = 'Choose a valid date and time.';
+            }
         }
         if ($post->publishedAt !== null && $post->slug !== $values['slug']) {
             $errors['slug'] = 'A published post’s slug cannot be changed.';

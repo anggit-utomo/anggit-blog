@@ -47,7 +47,9 @@ export function AdminPostTable({
                             </TableCell>
                             <TableCell><AdminStatusLabel status={post.status} /></TableCell>
                             <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
-                                {post.updatedAt ?? ""}
+                                {post.status === "SCHEDULED"
+                                    ? `Publishes ${post.publishedAt}`
+                                    : post.updatedAt ?? ""}
                             </TableCell>
                             <TableCell className="text-right">
                                 {trash ? (

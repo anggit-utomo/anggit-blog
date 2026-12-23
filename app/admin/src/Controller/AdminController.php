@@ -253,7 +253,7 @@ final readonly class AdminController
 
     /**
      * @param array<string, mixed> $input
-     * @return array{title: string, slug: string, summary: string, content: string, category: string, status: string}
+     * @return array{title: string, slug: string, summary: string, content: string, category: string, status: string, scheduleAt: string}
      */
     private function postInput(array $input): array
     {
@@ -264,6 +264,7 @@ final readonly class AdminController
             'content' => (string) ($input['content'] ?? ''),
             'category' => (string) ($input['category'] ?? ''),
             'status' => (string) ($input['status'] ?? 'DRAFT'),
+            'scheduleAt' => (string) ($input['scheduleAt'] ?? ''),
             'categories' => is_array($input['categories'] ?? null)
                 ? array_values(array_filter($input['categories'], 'is_string'))
                 : (isset($input['category']) && is_string($input['category']) && $input['category'] !== ''

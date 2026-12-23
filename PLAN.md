@@ -24,9 +24,8 @@ reader-engagement, subscription, analytics, sharing, and audio features.
 - Keep the admin light-only initially. On narrow screens, use the shadcn
   sidebar’s Sheet/drawer behavior, styled to match the reference.
 - Show disabled “Coming soon” placeholders in their contextual locations:
-  Comments, Subscribers, and Analytics in navigation; Scheduled in post
-  controls; Audio in the editor. Sharing is public-facing and does not need an
-  admin navigation item.
+  Comments, Subscribers, and Analytics in navigation; Audio in the editor.
+  Sharing is public-facing and does not need an admin navigation item.
 
 ## Phase 1 — Core Admin
 
@@ -92,12 +91,15 @@ reader-engagement, subscription, analytics, sharing, and audio features.
 
 ### Scheduled publishing
 
-- Let an admin schedule a post for a future date and time.
+- Let an admin schedule a post for a future date and time. The scheduled time
+  uses the application/PHP configured timezone and is stored in `published_at`.
 - Keep scheduled posts hidden from public pages, feeds, and article routes until
   their scheduled time.
-- Publish automatically using the application’s configured timezone.
-- Represent the Scheduled filter/action in the post UI; it is disabled until
-  this phase is implemented.
+- Publish automatically at the scheduled time by including the post in public
+  queries once its timestamp is due; this does not depend on a queue worker or
+  scheduled command being online.
+- Represent scheduled posts in the Scheduled filter and show their publication
+  time in the admin list.
 
 ### Comments
 

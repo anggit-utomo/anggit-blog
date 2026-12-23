@@ -304,3 +304,58 @@ it('autosaves edits to a published post privately until explicit save', function
         ->and($published->draftTitle)->toBeNull()
         ->and($published->draftUpdatedAt)->toBeNull();
 });
+
+it('schedules a post for a future time and rejects past schedule times', function (): void {
+    $repository = new class extends PostRepository {
+        private ?Post $post = null;
+
+        public function __construct() {}
+
+        public function find(int|string $id): ?Entity
+        {
+            return $this->post;
+        }
+
+        public function findAll(): EntityCollection
+        {
+            return new EntityCollection($this->post === null ? [] : [$this->post]);
+        }
+
+        public function existsBy(array $criteria): bool
+        {
+            return false;
+        }
+
+        public function findOneBy(array $criteria): ?Entity
+        {
+            return null;
+        }
+
+        public function save(Entity $entity): void
+        {
+            if ($entity instanceof Post) {
+                $entity->id ??= 1;
+                $this->post = $entity;
+            }
+        }
+    };
+    $service = new PostManagementService($repository, categoryRepositoryFixture());
+    $input = [
+        'title' => 'Scheduled note',
+        'slug' => 'scheduled-note',
+        'summary' => '',
+        'content' => 'Future content',
+        'category' => '',
+        'categories' => [],
+        'status' => 'SCHEDULED',
+        'scheduleAt' => (new DateTimeImmutable('+1 day'))->format('Y-m-d\TH:i'),
+    ];
+
+    $saved = $service->savePost(null, $input);
+    $invalid = $service->savePost(null, [...$input, 'scheduleAt' => '2000-01-01T00:00']);
+
+    expect($saved['errors'])->toBe([])
+        ->and($saved['post']['status'])->toBe('SCHEDULED')
+        ->and($service->allPosts()[0]['publishedAt'])->toBe(str_replace('T', ' ', $input['scheduleAt']))
+        ->and($invalid['errors'])->toHaveKey('scheduleAt');
+});

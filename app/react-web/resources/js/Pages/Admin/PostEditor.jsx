@@ -122,6 +122,7 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
         category: values.category ?? post?.category ?? "",
         categories: values.categories ?? post?.categories ?? (post?.category ? [post.category] : []),
         status: values.status ?? post?.status ?? "DRAFT",
+        scheduleAt: values.scheduleAt ?? post?.scheduleAt ?? "",
     };
     const { data, setData, post: submitPost, processing } = useForm(initial);
     const [postId, setPostId] = useState(post?.id ?? null);
@@ -289,13 +290,26 @@ export default function PostEditor({ post = null, errors = {}, values = {}, cate
                                     >
                                         <option value="DRAFT">Draft</option>
                                         <option value="PUBLISHED">Published</option>
+                                        <option value="SCHEDULED">Scheduled</option>
                                     </select>
                                     {errors.status && <span className="text-xs text-destructive">{errors.status}</span>}
                                 </label>
+                                {data.status === "SCHEDULED" && (
+                                    <label className="flex flex-col gap-2 text-sm font-medium">
+                                        Publish at ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+                                        <Input
+                                            type="datetime-local"
+                                            value={data.scheduleAt}
+                                            onChange={(event) => setData("scheduleAt", event.target.value)}
+                                            className="rounded-none font-mono text-xs"
+                                        />
+                                        {errors.scheduleAt && <span className="text-xs text-destructive">{errors.scheduleAt}</span>}
+                                    </label>
+                                )}
                                 {errors.post && <p className="text-xs text-destructive">{errors.post}</p>}
                                 <div className="flex flex-col gap-2">
                                     <Button type="submit" disabled={processing} className="w-full rounded-none font-mono text-xs">
-                                        {processing ? "Saving…" : data.status === "PUBLISHED" ? "Save & Publish" : "Save Draft"}
+                                        {processing ? "Saving…" : data.status === "PUBLISHED" ? "Save & Publish" : data.status === "SCHEDULED" ? "Schedule Post" : "Save Draft"}
                                     </Button>
                                     {post?.isPublished && (
                                         <p className="text-xs text-muted-foreground">Autosaved edits stay private until you explicitly publish.</p>

@@ -10,7 +10,7 @@ import { MarkerFilterGroup } from "@/components/blog/marker-filter-group";
 const filters = [
     { value: "published", label: "Published" },
     { value: "draft", label: "Draft" },
-    { value: "scheduled", label: "Scheduled", disabled: true, badge: "SOON" },
+    { value: "scheduled", label: "Scheduled" },
     { value: "trash", label: "Trash" },
 ];
 
@@ -41,7 +41,8 @@ export default function Posts({ posts = [], categories = [], view = "all" }) {
         return posts.filter((post) => {
             const statusMatches = filter === "all" || filter === "trash"
                 || (filter === "published" && post.status === "PUBLISHED")
-                || (filter === "draft" && post.status === "DRAFT");
+                || (filter === "draft" && post.status === "DRAFT")
+                || (filter === "scheduled" && post.status === "SCHEDULED");
             const searchMatches = query === ""
                 || post.title.toLowerCase().includes(query)
                 || post.slug.toLowerCase().includes(query);
