@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3c2876efb5cf3bb34df2a29fec023dcd",
+    "content-hash": "a042b0dbb02e354ac033ca68f6777d11",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -2756,6 +2756,50 @@
             "time": "2026-12-18T14:20:50+00:00"
         },
         {
+            "name": "marko/codeindexer",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-codeindexer.git",
+                "reference": "b7206db1745d0c25e02c21f51b5d0b3bc7733bf0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-codeindexer/zipball/b7206db1745d0c25e02c21f51b5d0b3bc7733bf0",
+                "reference": "b7206db1745d0c25e02c21f51b5d0b3bc7733bf0",
+                "shasum": ""
+            },
+            "require": {
+                "marko/core": "self.version",
+                "nikic/php-parser": "^5.4",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.3"
+            },
+            "type": "marko-module",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\CodeIndexer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Shared static-analysis library for Marko AI tooling",
+            "support": {
+                "source": "https://github.com/marko-php/marko-codeindexer/tree/0.18.0"
+            },
+            "time": "2026-12-18T22:59:07+00:00",
+            "published-time": "2026-12-19T05:21:32+00:00"
+        },
+        {
             "name": "marko/devserver",
             "version": "0.18.0",
             "source": {
@@ -2807,6 +2851,139 @@
             "time": "2026-12-18T14:53:41+00:00"
         },
         {
+            "name": "marko/docs",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-docs.git",
+                "reference": "2e4e669012c29fd7fcab448f67c04910f332d911"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-docs/zipball/2e4e669012c29fd7fcab448f67c04910f332d911",
+                "reference": "2e4e669012c29fd7fcab448f67c04910f332d911",
+                "shasum": ""
+            },
+            "require": {
+                "marko/core": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.3"
+            },
+            "type": "marko-module",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Docs\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Documentation search contract for Marko Framework",
+            "support": {
+                "source": "https://github.com/marko-php/marko-docs/tree/0.18.0"
+            },
+            "time": "2026-12-17T14:48:30+00:00",
+            "published-time": "2026-12-19T05:24:28+00:00"
+        },
+        {
+            "name": "marko/docs-fts",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-docs-fts.git",
+                "reference": "604ac5f28e0a0a732e268a5f5122b19ae3a36623"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-docs-fts/zipball/604ac5f28e0a0a732e268a5f5122b19ae3a36623",
+                "reference": "604ac5f28e0a0a732e268a5f5122b19ae3a36623",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo_sqlite": "*",
+                "marko/cli": "self.version",
+                "marko/core": "self.version",
+                "marko/docs": "self.version",
+                "marko/docs-markdown": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.3"
+            },
+            "type": "marko-module",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\DocsFts\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "FTS5 lexical search driver for Marko documentation",
+            "support": {
+                "source": "https://github.com/marko-php/marko-docs-fts/tree/0.18.0"
+            },
+            "time": "2026-12-12T23:16:07+00:00",
+            "published-time": "2026-12-19T05:23:22+00:00"
+        },
+        {
+            "name": "marko/docs-markdown",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-docs-markdown.git",
+                "reference": "7c41104166c182f77c88d7c0a8edf9d50ed3770b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-docs-markdown/zipball/7c41104166c182f77c88d7c0a8edf9d50ed3770b",
+                "reference": "7c41104166c182f77c88d7c0a8edf9d50ed3770b",
+                "shasum": ""
+            },
+            "require": {
+                "marko/core": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.3"
+            },
+            "type": "library",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\DocsMarkdown\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Canonical Marko documentation content package",
+            "support": {
+                "source": "https://github.com/marko-php/marko-docs-markdown/tree/0.18.0"
+            },
+            "time": "2026-12-19T04:26:32+00:00",
+            "published-time": "2026-12-19T05:21:58+00:00"
+        },
+        {
             "name": "marko/http",
             "version": "0.18.0",
             "source": {
@@ -2848,6 +3025,51 @@
                 "source": "https://github.com/marko-php/marko-http/tree/0.18.0"
             },
             "time": "2026-12-12T02:04:24+00:00"
+        },
+        {
+            "name": "marko/lsp",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-lsp.git",
+                "reference": "28cb92e7c030ee458b07238c4b8e1a67f08f7ace"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-lsp/zipball/28cb92e7c030ee458b07238c4b8e1a67f08f7ace",
+                "reference": "28cb92e7c030ee458b07238c4b8e1a67f08f7ace",
+                "shasum": ""
+            },
+            "require": {
+                "marko/cli": "self.version",
+                "marko/codeindexer": "self.version",
+                "marko/core": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.3"
+            },
+            "type": "marko-module",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Lsp\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Language Server Protocol implementation for Marko Framework semantics",
+            "support": {
+                "source": "https://github.com/marko-php/marko-lsp/tree/0.18.0"
+            },
+            "time": "2026-12-18T23:05:58+00:00",
+            "published-time": "2026-12-19T05:22:36+00:00"
         },
         {
             "name": "marko/mail",
@@ -2900,6 +3122,61 @@
                 "source": "https://github.com/marko-php/marko-mail/tree/0.18.0"
             },
             "time": "2026-12-18T15:55:10+00:00"
+        },
+        {
+            "name": "marko/mcp",
+            "version": "0.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/marko-php/marko-mcp.git",
+                "reference": "70aba20edbf31e895726f32b8a02cf5c555fd2c0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/marko-php/marko-mcp/zipball/70aba20edbf31e895726f32b8a02cf5c555fd2c0",
+                "reference": "70aba20edbf31e895726f32b8a02cf5c555fd2c0",
+                "shasum": ""
+            },
+            "require": {
+                "marko/cli": "self.version",
+                "marko/codeindexer": "self.version",
+                "marko/config": "self.version",
+                "marko/core": "self.version",
+                "marko/docs": "self.version",
+                "php": "^8.6.0"
+            },
+            "require-dev": {
+                "marko/database": "self.version",
+                "marko/database-mysql": "self.version",
+                "marko/database-pgsql": "self.version",
+                "marko/database-sqlite": "self.version",
+                "marko/testing": "self.version",
+                "pestphp/pest": "^5.3"
+            },
+            "suggest": {
+                "marko/database": "Needed by the query_database tool to run read-only queries against your database"
+            },
+            "type": "marko-module",
+            "extra": {
+                "marko": {
+                    "module": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marko\\Mcp\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "MCP (Model Context Protocol) server exposing Marko codebase introspection to AI agents",
+            "support": {
+                "source": "https://github.com/marko-php/marko-mcp/tree/0.18.0"
+            },
+            "time": "2026-12-18T14:30:13+00:00",
+            "published-time": "2026-12-19T05:25:44+00:00"
         },
         {
             "name": "marko/notification",

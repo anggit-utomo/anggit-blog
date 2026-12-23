@@ -70,9 +70,9 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
                             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
                         />
                     </div>
-                    <section id="comments" className="mx-auto mt-12 max-w-5xl">
+                    <section id="comments" className="mx-auto mt-20 max-w-5xl md:mt-24">
                         <WavyRule className={`${wideWaveClassName} mb-6 h-2`} />
-                        <div className="mx-auto max-w-3xl">
+                        <div className="mx-auto max-w-3xl mt-20 md:mt-24">
                             <h2 className="text-2xl font-semibold">Comments</h2>
                             <div className="mt-6 space-y-5">
                                 {comments.length ? comments.map((comment) => (
@@ -100,7 +100,7 @@ export default function BlogShowPage({ post, comments = [], commentResult = "" }
                                     Comment
                                     <Textarea required minLength={2} maxLength={2000} disabled={form.processing} value={form.data.content} onChange={(event) => form.setData("content", event.target.value)} className="min-h-32 rounded-none" />
                                 </label>
-                                <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                                <label aria-hidden="true" className="absolute left-[-10000px] h-px w-px overflow-hidden">
                                     Website
                                     <input tabIndex={-1} autoComplete="off" disabled={form.processing} value={form.data.website} onChange={(event) => form.setData("website", event.target.value)} />
                                 </label>

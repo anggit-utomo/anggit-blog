@@ -251,9 +251,6 @@ importers:
       recharts:
         specifier: 3.8.0
         version: 3.8.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
-      shadcn:
-        specifier: ^4.24.1
-        version: 4.24.1
       shiki:
         specifier: ^4.7.0
         version: 4.7.0
@@ -267,6 +264,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.4(jiti@2.7.0))
+      shadcn:
+        specifier: ^4.24.1
+        version: 4.24.1
       vite:
         specifier: ^8.4.4
         version: 8.4.4(jiti@2.7.0)
