@@ -88,4 +88,26 @@ final readonly class SubscriberService
     {
         $this->connection->execute('DELETE FROM "subscribers" WHERE "id" = ?', [$id]);
     }
+
+    public function exportCsv(): string
+    {
+        $stream = fopen('php://temp', 'r+');
+        if ($stream === false) {
+            return '';
+        }
+        fputcsv($stream, ['Email', 'Status', 'Subscribed at', 'Confirmed at'], ',', '"', '');
+        foreach ($this->listing()['items'] as $subscriber) {
+            fputcsv($stream, [
+                $subscriber['email'],
+                $subscriber['status'],
+                $subscriber['createdAt'],
+                $subscriber['confirmedAt'],
+            ], ',', '"', '');
+        }
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
+
+        return $csv === false ? '' : $csv;
+    }
 }

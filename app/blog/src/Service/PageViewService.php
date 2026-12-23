@@ -23,10 +23,10 @@ final readonly class PageViewService implements PageViewServiceInterface
     public function summary(int $days = 30): array
     {
         $days = in_array($days, [7, 30, 90], true) ? $days : 30;
-        $total = $this->connection->query('SELECT COALESCE(SUM("views"), 0) AS "total" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - (? * INTERVAL \'1 day\')', [$days]);
-        $previous = $this->connection->query('SELECT COALESCE(SUM("views"), 0) AS "total" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - (? * INTERVAL \'1 day\') AND "view_date" < CURRENT_DATE - (? * INTERVAL \'1 day\')', [$days * 2, $days]);
-        $top = $this->connection->query('SELECT p."title", p."slug", SUM(v."views") AS "views" FROM "page_views" v JOIN "posts" p ON p."id" = v."post_id" WHERE v."view_date" >= CURRENT_DATE - (? * INTERVAL \'1 day\') GROUP BY p."id", p."title", p."slug" ORDER BY "views" DESC LIMIT 10', [$days]);
-        $daily = $this->connection->query('SELECT "view_date", SUM("views") AS "views" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - (? * INTERVAL \'1 day\') GROUP BY "view_date" ORDER BY "view_date"', [$days]);
+        $total = $this->connection->query('SELECT COALESCE(SUM("views"), 0) AS "total" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - ((? - 1) * INTERVAL \'1 day\')', [$days]);
+        $previous = $this->connection->query('SELECT COALESCE(SUM("views"), 0) AS "total" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - ((? - 1) * INTERVAL \'1 day\') AND "view_date" < CURRENT_DATE - ((? - 1) * INTERVAL \'1 day\')', [$days * 2, $days]);
+        $top = $this->connection->query('SELECT p."title", p."slug", SUM(v."views") AS "views" FROM "page_views" v JOIN "posts" p ON p."id" = v."post_id" WHERE v."view_date" >= CURRENT_DATE - ((? - 1) * INTERVAL \'1 day\') GROUP BY p."id", p."title", p."slug" ORDER BY "views" DESC LIMIT 10', [$days]);
+        $daily = $this->connection->query('SELECT "view_date", SUM("views") AS "views" FROM "page_views" WHERE "view_date" >= CURRENT_DATE - ((? - 1) * INTERVAL \'1 day\') GROUP BY "view_date" ORDER BY "view_date"', [$days]);
 
         return [
             'range' => (string) $days, 'total' => (int) ($total[0]['total'] ?? 0), 'previousTotal' => (int) ($previous[0]['total'] ?? 0),

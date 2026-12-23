@@ -128,7 +128,7 @@ it('saves a comment as pending and displays it publicly only after approval', fu
         'contentHtml' => '<p>Body</p>',
     ]);
     $client = blogClientWithPostService($posts, $comments)
-        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.91']);
+        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.' . random_int(1, 254)]);
 
     $client->post('/blog/a-real-article/comments', [
         'nickname' => 'Reader',
@@ -218,11 +218,11 @@ it('accepts an account-free comment submission through the rate-limited route', 
     ]);
 
     blogClientWithPostService($posts)
-        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.92'])
+        ->withServerVariables(['REMOTE_ADDR' => '192.0.2.' . random_int(1, 254)])
         ->post('/blog/a-real-article/comments', [
             'nickname' => 'Reader',
             'content' => 'Looking forward to more.',
             'website' => '',
         ])
-        ->assertRedirect('/blog/a-real-article?comment=invalid');
+        ->assertRedirect('/blog/a-real-article?comment=submitted');
 });

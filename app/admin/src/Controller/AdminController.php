@@ -132,14 +132,10 @@ final readonly class AdminController
     #[Middleware(AdminAuthMiddleware::class)]
     public function exportSubscribers(Request $request): Response
     {
-        $rows = $this->subscribers->listing()['items'];
-        $csv = fopen('php://temp', 'r+');
-        fputcsv($csv, ['Email', 'Status', 'Subscribed at', 'Confirmed at']);
-        foreach ($rows as $row) fputcsv($csv, [$row['email'], $row['status'], $row['createdAt'], $row['confirmedAt']]);
-        rewind($csv);
-        $body = stream_get_contents($csv);
-        fclose($csv);
-        return new Response($body ?: '', 200, ['Content-Type' => 'text/csv; charset=utf-8', 'Content-Disposition' => 'attachment; filename="subscribers.csv"']);
+        return new Response($this->subscribers->exportCsv(), 200, [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="subscribers.csv"',
+        ]);
     }
 
     #[Post('/admin/subscribers/{id}/remove', name: 'admin.subscribers.remove')]
