@@ -13,6 +13,10 @@ existing infrastructure-only Compose workflow remains available.
 3. Set `APP_URL` to the public HTTPS URL and replace `POSTGRES_PASSWORD` with a
    strong, unique secret. Configure the SMTP, signing, and encryption keys
    there as well. Do not commit `.env`.
+   For Brevo SMTP, use `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`,
+   `MAIL_ENCRYPTION=tls`, your Brevo SMTP login as `MAIL_USERNAME`, and the
+   Brevo SMTP key as `MAIL_PASSWORD`. Set `MAIL_FROM_ADDRESS` to a sender
+   address verified in Brevo. Do not use your Brevo account password.
 4. Start the complete application stack:
 
 ```bash
@@ -34,6 +38,22 @@ The Compose profile sets `INERTIA_SSR_URL=http://ssr:13714`, so PHP reaches the
 SSR service over the private network. The queue worker and web service share
 the `app_storage` volume for generated audio and other local filesystem data.
 PostgreSQL data is persisted separately in `postgres_data`.
+Mailpit is not part of the `application` profile, so staging and production use
+the SMTP settings from `.env` and do not start a local mail server.
+
+## Local SMTP testing
+
+Mailpit is available only through the `local` profile:
+
+```bash
+docker compose --profile local up -d mailpit
+```
+
+For an app running directly on the host, configure
+`MAIL_HOST=127.0.0.1`, `MAIL_PORT=1026`, and `MAIL_ENCRYPTION=` in `.env`.
+Mailpit's web UI is available at `http://127.0.0.1:8026`. The local-only SMTP
+settings should be replaced with the Brevo values above for a Docker staging
+or production deployment.
 
 ## Smoke check
 
