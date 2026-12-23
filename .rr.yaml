@@ -9,6 +9,8 @@ server:
 http:
   address: 0.0.0.0:8080
   max_request_size: 16
+  middleware:
+    - static
   static:
     dir: public
     forbid:
