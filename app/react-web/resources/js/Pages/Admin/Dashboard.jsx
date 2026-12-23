@@ -34,11 +34,13 @@ export default function Dashboard({
                     title="Dashboard Overview"
                     description="Private management surface for blog posts, categories, scheduled publishing, comments, subscribers, and aggregate views."
                     actions={
-                        <AdminActionLink
-                            href="/admin/posts?view=trash"
-                        >
-                            Open Trash ({formatCount(trashCount)})
-                        </AdminActionLink>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <AdminActionLink href="/admin/posts/create">Create Post</AdminActionLink>
+                            <AdminActionLink href="/admin/categories">Manage Categories</AdminActionLink>
+                            <AdminActionLink href="/admin/posts?view=trash">
+                                Open Trash ({formatCount(trashCount)})
+                            </AdminActionLink>
+                        </div>
                     }
                 />
                 <section aria-label="Dashboard metrics" className="border-b p-4 sm:p-6">

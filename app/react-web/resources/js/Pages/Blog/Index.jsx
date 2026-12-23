@@ -11,7 +11,7 @@ export default function BlogIndexPage({ posts = [] }) {
     const [query, setQuery] = useState("");
     const [selectedCategories, setSelectedCategories] = useState([]);
     const categories = useMemo(
-        () => [...new Set(posts.map((post) => post.category).filter(Boolean))].sort(),
+        () => [...new Set(posts.flatMap((post) => post.categories?.length ? post.categories : [post.category]).filter(Boolean))].sort(),
         [posts],
     );
     const filteredPosts = useMemo(() => {
@@ -19,7 +19,9 @@ export default function BlogIndexPage({ posts = [] }) {
 
         return posts.filter((post) => {
             const matchesCategory =
-                selectedCategories.length === 0 || selectedCategories.includes(post.category);
+                selectedCategories.length === 0 ||
+                (post.categories?.length ? post.categories : [post.category])
+                    .some((category) => selectedCategories.includes(category));
             const matchesQuery =
                 normalizedQuery === "" ||
                 `${post.title} ${post.category} ${post.summary}`

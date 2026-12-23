@@ -17,7 +17,7 @@ class PostService implements PostServiceInterface
     public function __construct(private readonly PostRepository $posts) {}
 
     /**
-     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     * @return list<array{id: int|null, title: string, slug: string, category: string, categories: list<string>, summary: string, readTimeMinutes: int, publishedAt: string}>
      */
     public function latestPublished(int $limit = 5): array
     {
@@ -33,7 +33,7 @@ class PostService implements PostServiceInterface
     }
 
     /**
-     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     * @return list<array{id: int|null, title: string, slug: string, category: string, categories: list<string>, summary: string, readTimeMinutes: int, publishedAt: string}>
      */
     public function allPublished(): array
     {
@@ -48,7 +48,7 @@ class PostService implements PostServiceInterface
     }
 
     /**
-     * @return array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string, contentHtml: string}|null
+     * @return array{id: int|null, title: string, slug: string, category: string, categories: list<string>, summary: string, readTimeMinutes: int, publishedAt: string, contentHtml: string}|null
      */
     public function publishedBySlug(string $slug): ?array
     {
@@ -71,7 +71,7 @@ class PostService implements PostServiceInterface
 
     /**
      * @param iterable<Post> $posts
-     * @return list<array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}>
+     * @return list<array{id: int|null, title: string, slug: string, category: string, categories: list<string>, summary: string, readTimeMinutes: int, publishedAt: string}>
      */
     private function serializeList(iterable $posts): array
     {
@@ -92,15 +92,24 @@ class PostService implements PostServiceInterface
     }
 
     /**
-     * @return array{id: int|null, title: string, slug: string, category: string, summary: string, readTimeMinutes: int, publishedAt: string}
+     * @return array{id: int|null, title: string, slug: string, category: string, categories: list<string>, summary: string, readTimeMinutes: int, publishedAt: string}
      */
     private function serialize(Post $post): array
     {
+        $categories = json_decode($post->categoriesJson, true);
+        $categories = is_array($categories)
+            ? array_values(array_filter($categories, 'is_string'))
+            : [];
+        if ($categories === [] && $post->category !== '') {
+            $categories = [$post->category];
+        }
+
         return [
             'id' => $post->id,
             'title' => $post->title,
             'slug' => $post->slug,
             'category' => $post->category,
+            'categories' => $categories,
             'summary' => $post->summary,
             'readTimeMinutes' => $post->readTimeMinutes,
             'publishedAt' => $post->publishedAt?->format('Y-m-d') ?? '',

@@ -48,12 +48,48 @@ it('protects post creation and editing from unauthenticated visitors', function 
         ->assertRedirect('/admin/login');
 });
 
+it('protects category management and trash actions from unauthenticated visitors', function (): void {
+    adminClient()
+        ->get('/admin/categories')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/categories', ['name' => 'Infrastructure'])
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/posts/1/trash')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/posts/1/restore')
+        ->assertRedirect('/admin/login');
+});
+
 it('protects post save actions from unauthenticated visitors', function (): void {
     adminClient()
         ->post('/admin/posts', [
             'title' => 'Private post',
             'slug' => 'private-post',
             'content' => 'Draft content',
+            'status' => 'DRAFT',
+        ])
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/posts/autosave', [
+            'title' => 'Private post',
+            'slug' => 'private-post',
+            'content' => 'Draft content',
+            'status' => 'DRAFT',
+        ])
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/posts/1', [
+            'title' => 'Updated post',
+            'slug' => 'updated-post',
+            'content' => 'Updated content',
             'status' => 'DRAFT',
         ])
         ->assertRedirect('/admin/login');

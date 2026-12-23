@@ -5,6 +5,7 @@ import { AdminLayout, AdminPageHeader } from "@/components/admin/admin-layout";
 import { AdminStatusLabel } from "@/components/admin/admin-status-label";
 import { BackTextLink } from "@/components/navigation/back-text-link";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -18,6 +19,35 @@ const toolbarItems = [
 
 function slugify(value) {
     return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function renderInlineMarkdown(text) {
+    const nodes = [];
+    const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*([^*]+)\*|`([^`]+)`/g;
+    let cursor = 0;
+    let match;
+
+    while ((match = pattern.exec(text)) !== null) {
+        if (match.index > cursor) nodes.push(text.slice(cursor, match.index));
+        if (match[1] !== undefined) {
+            const href = match[2];
+            const isSafe = /^(https?:|mailto:|\/|#)/i.test(href);
+            nodes.push(isSafe
+                ? <a key={match.index} href={href} className="text-primary underline">{match[1]}</a>
+                : match[1]);
+        } else if (match[3] !== undefined) {
+            nodes.push(<strong key={match.index}>{match[3]}</strong>);
+        } else if (match[4] !== undefined) {
+            nodes.push(<em key={match.index}>{match[4]}</em>);
+        } else {
+            nodes.push(<code key={match.index} className="border bg-muted px-1 font-mono text-xs">{match[5]}</code>);
+        }
+        cursor = pattern.lastIndex;
+    }
+
+    if (cursor < text.length) nodes.push(text.slice(cursor));
+
+    return nodes;
 }
 
 function MarkdownPreview({ content }) {
@@ -38,12 +68,18 @@ function MarkdownPreview({ content }) {
             } else if (/^#{1,3}\s/.test(line)) {
                 const depth = line.match(/^#+/)[0].length;
                 result.push({ type: `h${depth}`, value: line.replace(/^#{1,3}\s+/, "") });
-            } else if (/^[-*]\s/.test(line)) {
-                result.push({ type: "list", value: line.replace(/^[-*]\s+/, "") });
+            } else if (/^\s*(?:[-*]|\d+[.)])\s/.test(line)) {
+                const match = line.match(/^(\s*)([-*]|\d+[.)])\s+/);
+                result.push({
+                    type: /^\d/.test(match[2]) ? "orderedList" : "list",
+                    level: Math.floor(match[1].length / 2),
+                    value: line.slice(match[0].length),
+                });
             } else if (line.trim()) {
                 result.push({ type: "paragraph", value: line });
             }
         }
+        if (inCode) result.push({ type: "code", value: codeLines.join("\n") });
 
         return result;
     }, [content]);
@@ -55,39 +91,101 @@ function MarkdownPreview({ content }) {
                     return <pre key={index} className="overflow-x-auto border bg-background p-4 font-mono text-xs">{block.value}</pre>;
                 }
                 if (block.type === "list") {
-                    return <ul key={index} className="list-disc pl-6"><li>{block.value}</li></ul>;
+                    return (
+                        <ul key={index} className="list-disc pl-6" style={{ marginLeft: `${block.level * 1.25}rem` }}>
+                            <li>{renderInlineMarkdown(block.value)}</li>
+                        </ul>
+                    );
                 }
-                if (block.type === "h1") return <h2 key={index} className="text-2xl font-semibold">{block.value}</h2>;
-                if (block.type === "h2") return <h2 key={index} className="text-xl font-semibold">{block.value}</h2>;
-                if (block.type === "h3") return <h3 key={index} className="text-lg font-semibold">{block.value}</h3>;
-                return <p key={index} className="whitespace-pre-wrap text-sm leading-7">{block.value}</p>;
+                if (block.type === "orderedList") {
+                    return (
+                        <ol key={index} className="list-decimal pl-6" style={{ marginLeft: `${block.level * 1.25}rem` }}>
+                            <li>{renderInlineMarkdown(block.value)}</li>
+                        </ol>
+                    );
+                }
+                if (block.type === "h1") return <h2 key={index} className="text-2xl font-semibold">{renderInlineMarkdown(block.value)}</h2>;
+                if (block.type === "h2") return <h2 key={index} className="text-xl font-semibold">{renderInlineMarkdown(block.value)}</h2>;
+                if (block.type === "h3") return <h3 key={index} className="text-lg font-semibold">{renderInlineMarkdown(block.value)}</h3>;
+                return <p key={index} className="whitespace-pre-wrap text-sm leading-7">{renderInlineMarkdown(block.value)}</p>;
             }) : <p className="text-sm text-muted-foreground">Your Markdown preview will appear here.</p>}
         </div>
     );
 }
 
-export default function PostEditor({ post = null, errors = {}, values = {} }) {
+export default function PostEditor({ post = null, errors = {}, values = {}, categories = [] }) {
     const initial = {
         title: values.title ?? post?.title ?? "",
         slug: values.slug ?? post?.slug ?? "",
         summary: values.summary ?? post?.summary ?? "",
         content: values.content ?? post?.content ?? "",
         category: values.category ?? post?.category ?? "",
+        categories: values.categories ?? post?.categories ?? (post?.category ? [post.category] : []),
         status: values.status ?? post?.status ?? "DRAFT",
     };
-    const { data, setData, post: submitPost, put, processing } = useForm(initial);
+    const { data, setData, post: submitPost, processing } = useForm(initial);
+    const [postId, setPostId] = useState(post?.id ?? null);
     const [slugTouched, setSlugTouched] = useState(Boolean(post));
     const [mode, setMode] = useState("markdown");
+    const [autosaveState, setAutosaveState] = useState("saved");
     const contentRef = useRef(null);
+    const lastSavedData = useRef(JSON.stringify(initial));
 
     useEffect(() => {
         if (!slugTouched && !post) setData("slug", slugify(data.title));
     }, [data.title, post, setData, slugTouched]);
 
+    useEffect(() => {
+        const serialized = JSON.stringify(data);
+        if (serialized === lastSavedData.current) return undefined;
+
+        setAutosaveState("unsaved");
+        if (!data.title.trim() || !data.slug.trim() || !data.content.trim()) {
+            return undefined;
+        }
+
+        const timeout = window.setTimeout(async () => {
+            setAutosaveState("saving");
+
+            try {
+                const response = await fetch("/admin/posts/autosave", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                    },
+                    body: JSON.stringify({ ...data, id: postId }),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("Autosave failed");
+                }
+
+                if (result.postId) {
+                    setPostId(result.postId);
+                    if (!postId && !post?.id) {
+                        window.history.replaceState(
+                            window.history.state,
+                            "",
+                            `/admin/posts/${result.postId}/edit`,
+                        );
+                    }
+                }
+                lastSavedData.current = serialized;
+                setAutosaveState("saved");
+            } catch {
+                setAutosaveState("error");
+            }
+        }, 10_000);
+
+        return () => window.clearTimeout(timeout);
+    }, [data, postId]);
+
     const submit = (event) => {
         event.preventDefault();
-        const action = post ? put : submitPost;
-        action(post ? `/admin/posts/${post.id}` : "/admin/posts");
+        submitPost(postId !== null ? `/admin/posts/${postId}` : "/admin/posts");
     };
 
     const insertMarkdown = (snippet) => {
@@ -119,7 +217,15 @@ export default function PostEditor({ post = null, errors = {}, values = {} }) {
                             <div className="space-y-4 p-4 sm:p-6">
                                 <div className="flex items-center justify-between">
                                     <h2 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Post details</h2>
-                                    <AdminStatusLabel status={data.status} />
+                                    <div className="flex items-center gap-3">
+                                        <span role="status" aria-live="polite" className="font-mono text-[10px] text-muted-foreground">
+                                            {autosaveState === "saving" && "SAVING…"}
+                                            {autosaveState === "saved" && "SAVED"}
+                                            {autosaveState === "unsaved" && "UNSAVED CHANGES"}
+                                            {autosaveState === "error" && "AUTOSAVE FAILED"}
+                                        </span>
+                                        <AdminStatusLabel status={data.status} />
+                                    </div>
                                 </div>
                                 <label className="flex flex-col gap-2 text-sm font-medium">
                                     Title
@@ -191,18 +297,32 @@ export default function PostEditor({ post = null, errors = {}, values = {} }) {
                                     <Button type="submit" disabled={processing} className="w-full rounded-none font-mono text-xs">
                                         {processing ? "Saving…" : data.status === "PUBLISHED" ? "Save & Publish" : "Save Draft"}
                                     </Button>
-                                    {post?.status === "PUBLISHED" && data.status === "PUBLISHED" && (
-                                        <p className="text-xs text-muted-foreground">Saving published changes updates the live post.</p>
+                                    {post?.isPublished && (
+                                        <p className="text-xs text-muted-foreground">Autosaved edits stay private until you explicitly publish.</p>
                                     )}
                                 </div>
                             </section>
                             <section className="space-y-4 p-4 sm:p-6">
                                 <h2 className="font-semibold">Categories</h2>
-                                <label className="flex flex-col gap-2 text-sm font-medium">
-                                    Category
-                                    <Input value={data.category} onChange={(event) => setData("category", event.target.value)} className="rounded-none" />
-                                </label>
-                                <p className="text-xs text-muted-foreground">Multiple category assignment will be available with category management.</p>
+                                {categories.length ? (
+                                    <div className="flex flex-col gap-2">
+                                        {categories.map((category) => (
+                                            <label key={category.id} className="flex items-center gap-2 text-sm">
+                                                <Checkbox
+                                                    checked={data.categories.includes(category.name)}
+                                                    onCheckedChange={(checked) => setData(
+                                                        "categories",
+                                                        checked
+                                                            ? [...data.categories, category.name]
+                                                            : data.categories.filter((name) => name !== category.name),
+                                                    )}
+                                                />
+                                                {category.name}
+                                            </label>
+                                        ))}
+                                    </div>
+                                ) : <p className="text-xs text-muted-foreground">Create an active category to assign it to this post.</p>}
+                                {errors.categories && <p className="text-xs text-destructive">{errors.categories}</p>}
                             </section>
                             <section className="space-y-2 p-4 sm:p-6">
                                 <h2 className="font-semibold">Article audio</h2>

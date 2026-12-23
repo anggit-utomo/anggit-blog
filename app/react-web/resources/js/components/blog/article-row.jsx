@@ -6,7 +6,7 @@ export function ArticleRow({ post, compact = false }) {
         <article className="flex flex-col gap-4 bg-white p-4 sm:p-6 md:flex-row md:items-center md:justify-between">
             <header className="flex max-w-prose flex-col gap-2">
                 <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
-                    {post.publishedAt} <span aria-hidden="true">·</span> {post.category}
+                    {post.publishedAt} <span aria-hidden="true">·</span> {(post.categories?.length ? post.categories : [post.category]).filter(Boolean).join(" · ")}
                     <span aria-hidden="true"> · </span>
                     {post.readTimeMinutes} min read
                 </p>

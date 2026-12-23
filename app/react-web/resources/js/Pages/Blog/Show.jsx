@@ -11,7 +11,7 @@ export default function BlogShowPage({ post }) {
                         <BackTextLink href="/blog">Back to All Articles</BackTextLink>
                         <header className="flex flex-col gap-4">
                             <p className="font-mono text-xs uppercase tabular-nums text-muted-foreground">
-                                {post.publishedAt} <span aria-hidden="true">·</span> {post.category}
+                                {post.publishedAt} <span aria-hidden="true">·</span> {(post.categories?.length ? post.categories : [post.category]).filter(Boolean).join(" · ")}
                                 <span aria-hidden="true"> · </span>
                                 {post.readTimeMinutes} min read
                             </p>

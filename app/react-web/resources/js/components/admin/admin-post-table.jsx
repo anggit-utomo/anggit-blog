@@ -1,5 +1,7 @@
+import { router } from "@inertiajs/react";
 import { AdminActionLink } from "@/components/admin/admin-action-link";
 import { AdminStatusLabel } from "@/components/admin/admin-status-label";
+import { Button } from "@/components/ui/button";
 import {
     Table,
     TableBody,
@@ -13,6 +15,7 @@ export function AdminPostTable({
     posts,
     emptyMessage = "No posts yet.",
     className = "",
+    trash = false,
 }) {
     return (
         <div className={`overflow-x-auto border ${className}`}>
@@ -47,12 +50,32 @@ export function AdminPostTable({
                                 {post.updatedAt ?? ""}
                             </TableCell>
                             <TableCell className="text-right">
-                                <AdminActionLink
-                                    href={`/admin/posts/${post.id}/edit`}
-                                    className="ml-auto"
-                                >
-                                    Edit
-                                </AdminActionLink>
+                                {trash ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="rounded-none font-mono text-xs"
+                                        onClick={() => router.post(`/admin/posts/${post.id}/restore`)}
+                                    >
+                                        Restore
+                                    </Button>
+                                ) : (
+                                    <div className="flex justify-end gap-3">
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto rounded-none p-0 font-mono text-xs text-destructive"
+                                            onClick={() => router.post(`/admin/posts/${post.id}/trash`)}
+                                        >
+                                            Trash
+                                        </Button>
+                                        <AdminActionLink href={`/admin/posts/${post.id}/edit`}>
+                                            Edit
+                                        </AdminActionLink>
+                                    </div>
+                                )}
                             </TableCell>
                         </TableRow>
                     )) : (

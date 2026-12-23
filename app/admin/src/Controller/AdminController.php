@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Controller;
 
 use App\Blog\Service\PostManagementService;
+use App\Blog\Service\CategoryManagementService;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -21,6 +22,7 @@ final readonly class AdminController
         private Inertia $inertia,
         private AdminGuardResolver $adminGuard,
         private PostManagementService $posts,
+        private CategoryManagementService $categories,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -81,11 +83,10 @@ final readonly class AdminController
             $posts,
             static fn (array $post): bool => $post['status'] === 'PUBLISHED',
         ));
-        $categories = [];
-
-        foreach ($posts as $post) {
-            array_push($categories, ...$post['categories']);
-        }
+        $activeCategories = array_filter(
+            $this->categories->allCategories(),
+            static fn (array $category): bool => $category['status'] === 'ACTIVE',
+        );
 
         return $this->inertia->render($request, 'Admin/Dashboard', [
             'stats' => [
@@ -100,7 +101,8 @@ final readonly class AdminController
                     static fn (array $post): bool => $post['status'] === 'SCHEDULED',
                 )),
             ],
-            'categoriesCount' => count(array_unique($categories)),
+            'categoriesCount' => count($activeCategories),
+            'trashCount' => count($this->posts->trashedPosts()),
             'recentPosts' => array_slice($posts, 0, 5),
         ]);
     }
@@ -110,7 +112,9 @@ final readonly class AdminController
     public function posts(Request $request): Response
     {
         return $this->inertia->render($request, 'Admin/Posts', [
-            'posts' => $this->posts->allPosts(),
+            'posts' => $request->input('view') === 'trash' ? $this->posts->trashedPosts() : $this->posts->allPosts(),
+            'view' => $request->input('view', 'all'),
+            'categories' => $this->categories->activeCategories(),
         ]);
     }
 
@@ -134,6 +138,55 @@ final readonly class AdminController
         return $this->renderPostEditor($request, $post, [], []);
     }
 
+    #[Get('/admin/categories', name: 'admin.categories.index')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function categories(Request $request): Response
+    {
+        return $this->inertia->render($request, 'Admin/Categories', [
+            'categories' => $this->categories->allCategories(),
+            'error' => (string) $request->input('error', ''),
+        ]);
+    }
+
+    #[Post('/admin/categories', name: 'admin.categories.store')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function storeCategory(Request $request): Response
+    {
+        $result = $this->categories->createCategory((string) $request->input('name', ''));
+        if ($result['error'] !== null) {
+            return Response::redirect('/admin/categories?error=' . rawurlencode($result['error']));
+        }
+
+        return Response::redirect('/admin/categories');
+    }
+
+    #[Post('/admin/categories/{id}/archive', name: 'admin.categories.archive')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function archiveCategory(Request $request, int $id): Response
+    {
+        $this->categories->archiveCategory($id);
+
+        return Response::redirect('/admin/categories');
+    }
+
+    #[Post('/admin/posts/{id}/trash', name: 'admin.posts.trash')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function trashPost(Request $request, int $id): Response
+    {
+        $this->posts->trashPost($id);
+
+        return Response::redirect('/admin/posts');
+    }
+
+    #[Post('/admin/posts/{id}/restore', name: 'admin.posts.restore')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function restorePost(Request $request, int $id): Response
+    {
+        $this->posts->restorePost($id);
+
+        return Response::redirect('/admin/posts?view=trash');
+    }
+
     #[Post('/admin/posts', name: 'admin.posts.store')]
     #[Middleware(AdminAuthMiddleware::class)]
     public function storePost(Request $request): Response
@@ -146,6 +199,23 @@ final readonly class AdminController
     public function updatePost(Request $request, int $id): Response
     {
         return $this->savePost($request, $id);
+    }
+
+    #[Post('/admin/posts/autosave', name: 'admin.posts.autosave')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function autosavePost(Request $request): Response
+    {
+        $input = $request->input();
+        $id = isset($input['id']) && is_numeric($input['id']) ? (int) $input['id'] : null;
+        $this->categories->activeCategories();
+        $result = $this->posts->autosavePost($id, $this->postInput($input));
+
+        return Response::json(
+            $result['errors'] === []
+                ? ['postId' => $result['postId'], 'saved' => true]
+                : ['errors' => $result['errors']],
+            $result['errors'] === [] ? 200 : 422,
+        );
     }
 
     /**
@@ -162,20 +232,15 @@ final readonly class AdminController
             'post' => $post,
             'errors' => $errors,
             'values' => $values,
+            'categories' => $this->categories->activeCategories(),
         ]);
     }
 
     private function savePost(Request $request, ?int $id): Response
     {
         $input = $request->input();
-        $values = [
-            'title' => (string) ($input['title'] ?? ''),
-            'slug' => (string) ($input['slug'] ?? ''),
-            'summary' => (string) ($input['summary'] ?? ''),
-            'content' => (string) ($input['content'] ?? ''),
-            'category' => (string) ($input['category'] ?? ''),
-            'status' => (string) ($input['status'] ?? 'DRAFT'),
-        ];
+        $this->categories->activeCategories();
+        $values = $this->postInput($input);
         $result = $this->posts->savePost($id, $values);
 
         if ($result['errors'] !== []) {
@@ -184,5 +249,26 @@ final readonly class AdminController
         }
 
         return Response::redirect('/admin/posts/' . $result['post']['id'] . '/edit');
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array{title: string, slug: string, summary: string, content: string, category: string, status: string}
+     */
+    private function postInput(array $input): array
+    {
+        return [
+            'title' => (string) ($input['title'] ?? ''),
+            'slug' => (string) ($input['slug'] ?? ''),
+            'summary' => (string) ($input['summary'] ?? ''),
+            'content' => (string) ($input['content'] ?? ''),
+            'category' => (string) ($input['category'] ?? ''),
+            'status' => (string) ($input['status'] ?? 'DRAFT'),
+            'categories' => is_array($input['categories'] ?? null)
+                ? array_values(array_filter($input['categories'], 'is_string'))
+                : (isset($input['category']) && is_string($input['category']) && $input['category'] !== ''
+                    ? [$input['category']]
+                    : []),
+        ];
     }
 }

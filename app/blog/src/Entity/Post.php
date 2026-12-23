@@ -28,6 +28,9 @@ class Post extends Entity
     public string $category;
 
     #[Column(type: "TEXT")]
+    public string $categoriesJson = '[]';
+
+    #[Column(type: "TEXT")]
     public string $summary;
 
     #[Column]
@@ -41,4 +44,28 @@ class Post extends Entity
 
     #[Column]
     public ?DateTimeImmutable $deletedAt = null;
+
+    #[Column(type: "TEXT")]
+    public ?string $draftTitle = null;
+
+    #[Column]
+    public ?string $draftSlug = null;
+
+    #[Column(type: "TEXT")]
+    public ?string $draftSummary = null;
+
+    #[Column(type: "TEXT")]
+    public ?string $draftContent = null;
+
+    #[Column(type: "TEXT")]
+    public ?string $draftCategoriesJson = null;
+
+    #[Column]
+    public ?string $draftCategory = null;
+
+    #[Column]
+    public ?string $draftStatus = null;
+
+    #[Column]
+    public ?DateTimeImmutable $draftUpdatedAt = null;
 }
