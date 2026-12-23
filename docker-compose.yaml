@@ -72,6 +72,15 @@ services:
     command: ["vendor/bin/marko", "rr:serve", "--config=.rr.yaml"]
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
+    expose:
+      - "8080"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pucukpisang.rule=Host(`pucukpisang.my.id`)
+      - traefik.http.routers.pucukpisang.entrypoints=websecure
+      - traefik.http.routers.pucukpisang.tls=true
+      - traefik.http.routers.pucukpisang.tls.certresolver=letsencrypt
+      - traefik.http.services.pucukpisang.loadbalancer.server.port=8080
     volumes:
       - app_storage:/app/storage
     depends_on:
@@ -81,6 +90,28 @@ services:
         condition: service_healthy
       ssr:
         condition: service_healthy
+
+  traefik:
+    profiles: ["proxy"]
+    image: traefik:v3
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_letsencrypt:/letsencrypt
 
   worker:
     profiles: ["application"]
@@ -133,3 +164,4 @@ volumes:
   redis_data:
   piper_data:
   app_storage:
+  traefik_letsencrypt:

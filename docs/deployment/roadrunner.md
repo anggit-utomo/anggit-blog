@@ -8,25 +8,30 @@ existing infrastructure-only Compose workflow remains available.
 
 ## VPS setup
 
-1. Install Docker Engine and the Compose plugin on the VPS.
+1. Install Docker Engine and the Compose plugin on the VPS. Point the DNS A
+   record for `pucukpisang.my.id` to the VPS and allow inbound TCP ports 80 and
+   443 through the VPS firewall.
 2. Copy the repository and create `.env` from `.env.example`.
-3. Set `APP_URL` to the public HTTPS URL and replace `POSTGRES_PASSWORD` with a
-   strong, unique secret. Configure the SMTP, signing, and encryption keys
-   there as well. Do not commit `.env`.
+3. Set `APP_URL=https://pucukpisang.my.id`, set `ACME_EMAIL` to an address for
+   Let's Encrypt certificate expiry notices, and replace `POSTGRES_PASSWORD`
+   with a strong, unique secret. Configure the SMTP, signing, and encryption
+   keys there as well. Do not commit `.env`.
    For Brevo SMTP, use `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`,
    `MAIL_ENCRYPTION=tls`, your Brevo SMTP login as `MAIL_USERNAME`, and the
    Brevo SMTP key as `MAIL_PASSWORD`. Set `MAIL_FROM_ADDRESS` to a sender
    address verified in Brevo. Do not use your Brevo account password.
-4. Start the complete application stack:
+4. Start the application stack and Traefik:
 
 ```bash
-docker compose --profile application up -d --build
+docker compose --profile application --profile proxy up -d --build
 ```
 
 The multi-stage Docker build creates the PHP image, RoadRunner binary, browser
-assets, and SSR bundle. Compose starts the RoadRunner app on host
-`127.0.0.1:8080`, with the SSR and worker services private to the Compose
-network. Point the VPS's HTTPS reverse proxy at `127.0.0.1:8080`.
+assets, and SSR bundle. Traefik publishes ports 80 and 443, redirects HTTP to
+HTTPS, and obtains a Let's Encrypt certificate using HTTP-01. It routes
+`pucukpisang.my.id` to RoadRunner. The app is also bound to host loopback at
+`127.0.0.1:8080` for local diagnostics; SSR and worker services stay private
+to the Compose network.
 
 Apply pending schema migrations after starting the stack:
 
@@ -40,6 +45,7 @@ the `app_storage` volume for generated audio and other local filesystem data.
 PostgreSQL data is persisted separately in `postgres_data`.
 Mailpit is not part of the `application` profile, so staging and production use
 the SMTP settings from `.env` and do not start a local mail server.
+Traefik's certificate data is persisted in the `traefik_letsencrypt` volume.
 
 ## Local SMTP testing
 
