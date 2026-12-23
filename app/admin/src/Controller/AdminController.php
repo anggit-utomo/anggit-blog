@@ -6,6 +6,7 @@ namespace App\Admin\Controller;
 
 use App\Blog\Service\PostManagementService;
 use App\Blog\Service\CategoryManagementService;
+use App\Blog\Service\CommentManagementService;
 use Marko\AdminAuth\Middleware\AdminAuthMiddleware;
 use Marko\AdminAuth\AdminGuardResolver;
 use Marko\Inertia\Inertia;
@@ -23,6 +24,7 @@ final readonly class AdminController
         private AdminGuardResolver $adminGuard,
         private PostManagementService $posts,
         private CategoryManagementService $categories,
+        private CommentManagementService $comments,
     ) {}
 
     #[Get('/admin/login', name: 'admin.login')]
@@ -146,6 +148,48 @@ final readonly class AdminController
             'categories' => $this->categories->allCategories(),
             'error' => (string) $request->input('error', ''),
         ]);
+    }
+
+    #[Get('/admin/comments', name: 'admin.comments.index')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function comments(Request $request): Response
+    {
+        $status = strtoupper((string) $request->input('status', 'PENDING'));
+        if (!in_array($status, ['PENDING', 'APPROVED', 'REJECTED'], true)) {
+            $status = 'PENDING';
+        }
+        $allComments = $this->comments->allComments();
+
+        return $this->inertia->render($request, 'Admin/Comments', [
+            'comments' => array_values(array_filter(
+                $allComments,
+                static fn (array $comment): bool => $comment['status'] === $status,
+            )),
+            'status' => $status,
+            'counts' => [
+                'PENDING' => count(array_filter($allComments, static fn (array $comment): bool => $comment['status'] === 'PENDING')),
+                'APPROVED' => count(array_filter($allComments, static fn (array $comment): bool => $comment['status'] === 'APPROVED')),
+                'REJECTED' => count(array_filter($allComments, static fn (array $comment): bool => $comment['status'] === 'REJECTED')),
+            ],
+        ]);
+    }
+
+    #[Post('/admin/comments/{id}/approve', name: 'admin.comments.approve')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function approveComment(Request $request, int $id): Response
+    {
+        $this->comments->moderate($id, 'APPROVED');
+
+        return Response::redirect('/admin/comments');
+    }
+
+    #[Post('/admin/comments/{id}/reject', name: 'admin.comments.reject')]
+    #[Middleware(AdminAuthMiddleware::class)]
+    public function rejectComment(Request $request, int $id): Response
+    {
+        $this->comments->moderate($id, 'REJECTED');
+
+        return Response::redirect('/admin/comments');
     }
 
     #[Post('/admin/categories', name: 'admin.categories.store')]

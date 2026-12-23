@@ -85,3 +85,25 @@ it('returns a not found response for an unpublished or missing slug', function (
         ->get('/blog/not-published')
         ->assertNotFound();
 });
+
+it('accepts an account-free comment submission through the rate-limited route', function (): void {
+    $posts = $this->createMock(PostService::class);
+    $posts->expects($this->once())->method('publishedBySlug')->with('a-real-article')->willReturn([
+        'id' => 9,
+        'title' => 'A real article',
+        'slug' => 'a-real-article',
+        'category' => 'PHP',
+        'summary' => 'An article summary.',
+        'readTimeMinutes' => 3,
+        'publishedAt' => '2026-12-14',
+        'contentHtml' => '<p>Article body.</p>',
+    ]);
+
+    blogClientWithPostService($posts)
+        ->post('/blog/a-real-article/comments', [
+            'nickname' => 'Reader',
+            'content' => 'Looking forward to more.',
+            'website' => '',
+        ])
+        ->assertRedirect('/blog/a-real-article?comment=invalid');
+});

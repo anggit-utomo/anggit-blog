@@ -1,8 +1,21 @@
+import { useForm } from "@inertiajs/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { SiteLayout } from "@/components/blog/site-layout";
 import { WavyRule } from "@/components/blog/wavy-rule";
 import { BackTextLink } from "@/components/navigation/back-text-link";
 
-export default function BlogShowPage({ post }) {
+export default function BlogShowPage({ post, comments = [], commentResult = "" }) {
+    const form = useForm({ nickname: "", content: "", website: "" });
+    const submitComment = (event) => {
+        event.preventDefault();
+        form.post(`/blog/${encodeURIComponent(post.slug)}/comments`, {
+            preserveScroll: true,
+            onSuccess: () => form.reset("nickname", "content", "website"),
+        });
+    };
+
     return (
         <SiteLayout active="Blog">
             <article className="w-full border-b">
@@ -28,6 +41,42 @@ export default function BlogShowPage({ post }) {
                             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
                         />
                     </div>
+                    <section id="comments" className="mx-auto mt-12 max-w-3xl border-t pt-8">
+                        <h2 className="text-2xl font-semibold">Comments</h2>
+                        <div className="mt-6 space-y-5">
+                            {comments.length ? comments.map((comment) => (
+                                <article key={comment.id} className="border-b pb-5">
+                                    <p className="font-mono text-xs text-muted-foreground">{comment.nickname} · {comment.createdAt}</p>
+                                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{comment.content}</p>
+                                </article>
+                            )) : <p className="mt-4 text-sm text-muted-foreground">No approved comments yet.</p>}
+                        </div>
+                        <form onSubmit={submitComment} className="mt-8 grid gap-4 border p-4 sm:p-6">
+                            <h3 className="font-semibold">Leave a comment</h3>
+                            {commentResult === "submitted" && (
+                                <p role="status" className="text-sm">Thanks — your comment is awaiting moderation.</p>
+                            )}
+                            {commentResult === "invalid" && (
+                                <p role="alert" className="text-sm text-destructive">Please check your nickname and comment, then try again.</p>
+                            )}
+                            <label className="grid gap-2 text-sm font-medium">
+                                Nickname
+                                <Input required minLength={2} maxLength={50} value={form.data.nickname} onChange={(event) => form.setData("nickname", event.target.value)} className="rounded-none" />
+                            </label>
+                            <label className="grid gap-2 text-sm font-medium">
+                                Comment
+                                <Textarea required minLength={2} maxLength={2000} value={form.data.content} onChange={(event) => form.setData("content", event.target.value)} className="min-h-32 rounded-none" />
+                            </label>
+                            <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                                Website
+                                <input tabIndex={-1} autoComplete="off" value={form.data.website} onChange={(event) => form.setData("website", event.target.value)} />
+                            </label>
+                            <p className="text-xs text-muted-foreground">Comments are reviewed before they appear. No account or email is required.</p>
+                            <Button type="submit" disabled={form.processing} className="w-fit rounded-none font-mono text-xs">
+                                {form.processing ? "Submitting…" : "Submit comment"}
+                            </Button>
+                        </form>
+                    </section>
                 </div>
             </article>
         </SiteLayout>

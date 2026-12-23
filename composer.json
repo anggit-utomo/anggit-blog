@@ -20,7 +20,8 @@
         "marko/media-gd": "^0.18.0",
         "marko/filesystem-local": "^0.18.0",
         "league/commonmark": "^2.10",
-        "marko/health": "^0.18.0"
+        "marko/health": "^0.18.0",
+        "marko/ratelimiter": "^0.18.0"
     },
     "require-dev": {
         "marko/devserver": "*",

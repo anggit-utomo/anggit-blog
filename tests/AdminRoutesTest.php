@@ -66,6 +66,20 @@ it('protects category management and trash actions from unauthenticated visitors
         ->assertRedirect('/admin/login');
 });
 
+it('protects comment moderation from unauthenticated visitors', function (): void {
+    adminClient()
+        ->get('/admin/comments')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/comments/1/approve')
+        ->assertRedirect('/admin/login');
+
+    adminClient()
+        ->post('/admin/comments/1/reject')
+        ->assertRedirect('/admin/login');
+});
+
 it('protects post save actions from unauthenticated visitors', function (): void {
     adminClient()
         ->post('/admin/posts', [
