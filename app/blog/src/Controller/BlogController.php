@@ -33,8 +33,12 @@ final readonly class BlogController
     #[Get('/blog', name: 'blog.index')]
     public function index(Request $request): Response
     {
+        $page = max(1, (int) $request->input('page', 1));
+        $result = $this->posts->paginatedPublished($page, 12);
+
         return $this->inertia->render($request, 'Blog/Index', [
-            'posts' => $this->posts->allPublished(),
+            'posts' => $result['items'],
+            'pagination' => $result['meta'],
         ]);
     }
 

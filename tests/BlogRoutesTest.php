@@ -177,24 +177,39 @@ it('saves a comment as pending and displays it publicly only after approval', fu
         ->assertJsonPath('props.comments.0.content', 'A useful comment.');
 });
 
-it('renders the public article index with published posts', function (): void {
+it('renders the public article index with paginated published posts', function (): void {
     $post = [
         'id' => 9,
         'title' => 'A real article',
         'slug' => 'a-real-article',
         'category' => 'PHP',
+        'categories' => ['PHP'],
         'summary' => 'An article summary.',
         'readTimeMinutes' => 3,
         'publishedAt' => '2026-12-14',
     ];
+    $meta = [
+        'page' => 2,
+        'perPage' => 12,
+        'total' => 25,
+        'totalPages' => 3,
+        'hasPrevious' => true,
+        'hasNext' => true,
+    ];
     $posts = $this->createMock(PostService::class);
-    $posts->expects($this->once())->method('allPublished')->willReturn([$post]);
+    $posts->expects($this->once())
+        ->method('paginatedPublished')
+        ->with(2, 12)
+        ->willReturn(['items' => [$post], 'meta' => $meta]);
 
     blogClientWithPostService($posts)
-        ->get('/blog')
+        ->get('/blog?page=2')
         ->assertOk()
         ->assertJsonPath('component', 'Blog/Index')
-        ->assertJsonPath('props.posts.0.slug', 'a-real-article');
+        ->assertJsonPath('props.posts.0.slug', 'a-real-article')
+        ->assertJsonPath('props.pagination.page', 2)
+        ->assertJsonPath('props.pagination.totalPages', 3)
+        ->assertJsonPath('props.pagination.hasNext', true);
 });
 
 it('renders a published post by slug', function (): void {
