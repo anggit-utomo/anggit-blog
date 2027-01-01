@@ -6,8 +6,40 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Field, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { MarkerFilterGroup } from "@/components/blog/marker-filter-group";
+import {
+    Pagination,
+    PaginationContent,
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination";
 
-export default function BlogIndexPage({ posts = [] }) {
+function buildPageItems(currentPage, totalPages) {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+
+    const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+    const sorted = [...pages]
+        .filter((page) => page >= 1 && page <= totalPages)
+        .sort((a, b) => a - b);
+
+    const items = [];
+    for (let i = 0; i < sorted.length; i += 1) {
+        const page = sorted[i];
+        const previous = sorted[i - 1];
+        if (previous !== undefined && page - previous > 1) {
+            items.push(`ellipsis-${previous}-${page}`);
+        }
+        items.push(page);
+    }
+
+    return items;
+}
+
+export default function BlogIndexPage({ posts = [], pagination = null }) {
     const [query, setQuery] = useState("");
     const [selectedCategories, setSelectedCategories] = useState([]);
     const categories = useMemo(
@@ -31,6 +63,11 @@ export default function BlogIndexPage({ posts = [] }) {
             return matchesCategory && matchesQuery;
         });
     }, [posts, query, selectedCategories]);
+
+    const currentPage = pagination?.page ?? 1;
+    const totalPages = pagination?.totalPages ?? 1;
+    const showPagination = pagination !== null && totalPages > 1;
+    const pageItems = showPagination ? buildPageItems(currentPage, totalPages) : [];
 
     return (
         <SiteLayout active="Blog">
@@ -88,6 +125,52 @@ export default function BlogIndexPage({ posts = [] }) {
                                 </EmptyDescription>
                             </EmptyHeader>
                         </Empty>
+                    )}
+                    {showPagination && (
+                        <div className="flex flex-col items-center gap-3 border-t px-4 py-6 sm:flex-row sm:justify-between sm:px-6">
+                            <p className="font-mono text-xs tabular-nums text-muted-foreground">
+                                Page {currentPage} of {totalPages}
+                                {typeof pagination.total === "number"
+                                    ? ` · ${pagination.total} articles`
+                                    : ""}
+                            </p>
+                            <Pagination className="mx-0 w-auto">
+                                <PaginationContent>
+                                    {pagination.hasPrevious && (
+                                        <PaginationItem>
+                                            <PaginationPrevious
+                                                href={
+                                                    currentPage - 1 <= 1
+                                                        ? "/blog"
+                                                        : `/blog?page=${currentPage - 1}`
+                                                }
+                                            />
+                                        </PaginationItem>
+                                    )}
+                                    {pageItems.map((item) =>
+                                        typeof item === "string" ? (
+                                            <PaginationItem key={item}>
+                                                <PaginationEllipsis />
+                                            </PaginationItem>
+                                        ) : (
+                                            <PaginationItem key={item}>
+                                                <PaginationLink
+                                                    href={item === 1 ? "/blog" : `/blog?page=${item}`}
+                                                    isActive={item === currentPage}
+                                                >
+                                                    {item}
+                                                </PaginationLink>
+                                            </PaginationItem>
+                                        ),
+                                    )}
+                                    {pagination.hasNext && (
+                                        <PaginationItem>
+                                            <PaginationNext href={`/blog?page=${currentPage + 1}`} />
+                                        </PaginationItem>
+                                    )}
+                                </PaginationContent>
+                            </Pagination>
+                        </div>
                     )}
                 </div>
             </section>
