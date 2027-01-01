@@ -1,0 +1,96 @@
+services:
+  app:
+    image: ghcr.io/anggit-utomo/anggit-blog-app:${IMAGE_TAG:-latest}
+    container_name: anggit_blog_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      INERTIA_SSR_ENABLED: "true"
+      INERTIA_SSR_URL: http://ssr:13714
+      PIPER_HOST: piper
+      PIPER_PORT: 10200
+    command: ["vendor/bin/marko", "rr:serve", "--config=.rr.yaml"]
+    expose:
+      - "8080"
+    volumes:
+      - app_storage:/app/storage
+    networks:
+      - internal
+      - utomoapp_default
+    depends_on:
+      ssr:
+        condition: service_healthy
+      piper:
+        condition: service_healthy
+
+  worker:
+    image: ghcr.io/anggit-utomo/anggit-blog-app:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      PIPER_HOST: piper
+      PIPER_PORT: 10200
+    command: ["vendor/bin/marko", "queue:work", "--queue=audio", "--sleep=1", "--timeout=300"]
+    volumes:
+      - app_storage:/app/storage
+    networks:
+      - internal
+    depends_on:
+      piper:
+        condition: service_healthy
+
+  ssr:
+    image: ghcr.io/anggit-utomo/anggit-blog-ssr:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      PORT: 13714
+    expose:
+      - "13714"
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const s=require('node:net').connect(13714,'127.0.0.1');s.on('connect',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    restart: unless-stopped
+    command: ["--voice", "${PIPER_VOICE:-en_US-lessac-medium}"]
+    expose:
+      - "10200"
+    volumes:
+      - piper_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import socket; s=socket.create_connection(('127.0.0.1', 10200), 2); s.close()"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  internal:
+    driver: bridge
+  utomoapp_default:
+    external: true
+
+volumes:
+  app_storage:
+  piper_data:

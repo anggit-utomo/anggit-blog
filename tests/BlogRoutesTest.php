@@ -42,9 +42,30 @@ function blogClientWithPostService(
                 public function audioForPublishedPost(int $postId): ?string { return null; }
             };
             $container->instance(PostAudioServiceInterface::class, $audio);
-            if ($comments !== null) {
-                $container->instance(CommentManagementServiceInterface::class, $comments);
-            }
+            $container->instance(
+                CommentManagementServiceInterface::class,
+                $comments ?? new class implements CommentManagementServiceInterface {
+                    public function forPost(int $postId, string $status = 'APPROVED'): array
+                    {
+                        return [];
+                    }
+
+                    public function allComments(?string $status = null): array
+                    {
+                        return [];
+                    }
+
+                    public function submit(int $postId, string $nickname, string $content, string $honeypot = ''): array
+                    {
+                        return ['success' => true, 'error' => null];
+                    }
+
+                    public function moderate(int $id, string $status): bool
+                    {
+                        return true;
+                    }
+                },
+            );
         },
     );
 
