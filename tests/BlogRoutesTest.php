@@ -192,12 +192,18 @@ it('renders a published post by slug', function (): void {
         ->method('publishedBySlug')
         ->with('a-real-article')
         ->willReturn($post);
+    $comments = $this->createMock(CommentManagementServiceInterface::class);
+    $comments->expects($this->once())
+        ->method('forPost')
+        ->with(9)
+        ->willReturn([]);
 
-    blogClientWithPostService($posts)
+    blogClientWithPostService($posts, $comments)
         ->get('/blog/a-real-article')
         ->assertOk()
         ->assertJsonPath('component', 'Blog/Show')
-        ->assertJsonPath('props.post.title', 'A real article');
+        ->assertJsonPath('props.post.title', 'A real article')
+        ->assertJsonPath('props.comments', []);
 });
 
 it('returns a not found response for an unpublished or missing slug', function (): void {
@@ -225,7 +231,13 @@ it('accepts an account-free comment submission through the rate-limited route', 
         'contentHtml' => '<p>Article body.</p>',
     ]);
 
-    blogClientWithPostService($posts)
+    $comments = $this->createMock(CommentManagementServiceInterface::class);
+    $comments->expects($this->once())
+        ->method('submit')
+        ->with(9, 'Reader', 'Looking forward to more.', '')
+        ->willReturn(['success' => true, 'error' => null]);
+
+    blogClientWithPostService($posts, $comments)
         ->withServerVariables(['REMOTE_ADDR' => '192.0.2.' . random_int(1, 254)])
         ->post('/blog/a-real-article/comments', [
             'nickname' => 'Reader',
