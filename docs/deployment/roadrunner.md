@@ -9,10 +9,10 @@ existing infrastructure-only Compose workflow remains available.
 ## VPS setup
 
 1. Install Docker Engine and the Compose plugin on the VPS. Point the DNS A
-   record for `pucukpisang.my.id` to the VPS and allow inbound TCP ports 80 and
+   record for `utomo.indo.dev` to the VPS and allow inbound TCP ports 80 and
    443 through the VPS firewall.
 2. Copy the repository and create `.env` from `.env.example`.
-3. Set `APP_URL=https://pucukpisang.my.id`, set `ACME_EMAIL` to an address for
+3. Set `APP_URL=https://utomo.indo.dev`, set `ACME_EMAIL` to an address for
    Let's Encrypt certificate expiry notices, and replace `POSTGRES_PASSWORD`
    with a strong, unique secret. Configure the SMTP, signing, and encryption
    keys there as well. Do not commit `.env`.
@@ -29,7 +29,7 @@ docker compose --profile application --profile proxy up -d --build
 The multi-stage Docker build creates the PHP image, RoadRunner binary, browser
 assets, and SSR bundle. Traefik publishes ports 80 and 443, redirects HTTP to
 HTTPS, and obtains a Let's Encrypt certificate using HTTP-01. It routes
-`pucukpisang.my.id` to RoadRunner. The app is also bound to host loopback at
+`utomo.indo.dev` to RoadRunner. The app is also bound to host loopback at
 `127.0.0.1:8080` for local diagnostics; SSR and worker services stay private
 to the Compose network.
 

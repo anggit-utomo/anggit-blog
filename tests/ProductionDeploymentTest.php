@@ -58,7 +58,7 @@ test('vps1 deployment doc includes the utomo_caddy site block', function (): voi
     $content = (string) file_get_contents($path);
 
     expect($content)
-        ->toContain('pucukpisang.my.id')
+        ->toContain('utomo.indo.dev')
         ->toContain('reverse_proxy anggit_blog_app:8080')
         ->toContain('utomo_caddy')
         ->toContain('utomoapp_default')

@@ -25,7 +25,7 @@ the `app_storage` volume at `/app/storage`.
 Add this site block to the `Caddyfile` used by `utomo_caddy`:
 
 ```caddy
-pucukpisang.my.id {
+utomo.indo.dev {
     reverse_proxy anggit_blog_app:8080
 }
 ```
@@ -46,7 +46,7 @@ Key database variables (read directly from `.env`; nothing is hardcoded in Compo
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://pucukpisang.my.id
+APP_URL=https://utomo.indo.dev
 
 DB_HOST=anggit-blog-local-d1adc409.db.pucukpisang.my.id
 DB_PORT=5432
@@ -97,5 +97,5 @@ docker compose -f docker-compose.prod.yaml run --rm app vendor/bin/marko db:migr
 
 ```bash
 docker compose -f docker-compose.prod.yaml ps
-curl -fsS https://pucukpisang.my.id/ | grep -o 'data-server-rendered="true"'
+curl -fsS https://utomo.indo.dev/ | grep -o 'data-server-rendered="true"'
 ```

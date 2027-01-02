@@ -76,7 +76,7 @@ services:
       - "8080"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.pucukpisang.rule=Host(`pucukpisang.my.id`)
+      - traefik.http.routers.pucukpisang.rule=Host(`utomo.indo.dev`)
       - traefik.http.routers.pucukpisang.entrypoints=websecure
       - traefik.http.routers.pucukpisang.tls=true
       - traefik.http.routers.pucukpisang.tls.certresolver=letsencrypt
